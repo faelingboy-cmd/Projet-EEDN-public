@@ -1,0 +1,31 @@
+@startuml
+title Contrôle des commissions de Marc
+start
+:Marc doit vérifier ses commissions;
+:Marc dépose les relevés PDF des fournisseurs dans l'application;
+if (le relevé est lisible et complet ?) then (oui)
+  :l'application compare les lignes du relevé aux commandes;
+else (non)
+  :l'application affiche un message d'erreur;
+  :Marc dépose un autre fichier;
+  :l'application compare les lignes du nouveau relevé aux commandes;
+endif
+:Marc ouvre le rapport de commission;
+:Marc vérifie si l'outil a trouvé des écarts;
+if (écarts ?) then (oui)
+  :l'application affiche les écarts;
+  :Marc consulte le détail de l'écart (ligne du relevé et commande);
+  if (l'écart est fondé ?) then (oui)
+    :Marc appelle le fournisseur pour réclamer l'écart;
+    :Marc marque l'écart « Réclamé »;
+    :le fournisseur régularise (hors de l'application);
+    :Marc marque l'écart « Réglé »;
+  else (non)
+    :Marc marque l'écart « Non fondé »;
+  endif
+else (non)
+endif
+:Marc marque le relevé comme contrôlé;
+:l'application classe le relevé par mois et par fournisseur;
+stop
+@enduml

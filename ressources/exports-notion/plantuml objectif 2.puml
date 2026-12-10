@@ -1,0 +1,39 @@
+@startuml
+title Traiter les demandes
+:ouvrir l'application de prise de note;
+:Dicter les demandes des garagistes;
+:l'application de prise de note enregistre les demandes;
+if (demande urgente?) then (oui)
+  :Marc le précise dans la demande;
+else (non)
+  :l'application l'a classe comme demande normale;
+endif
+:marc ouvre son application pour traiter les demandes;
+:marc consulte les demandes enregistrées;
+if (demande urgente?) then (oui)
+:marc traite la demande urgente;
+else (non)
+:marc planifie le traitement de la demande;
+endif
+:marc va se renseigner sur la disponibilité et le prix des pièces;
+        if (pièces disponibles?) then (oui)
+        :marc appelle le garagiste pour lui communiquer le prix et la disponibilité des pièces;
+        else (non)
+        :marc informe le garagiste que la commande ne sera pas passée;
+        stop
+        endif
+        
+        if (il arrive à joindre le garagiste?) then (oui)
+        if (le garagiste accepte?) then (oui)
+        :marc passe la commande des pièces;
+        else (non)
+        :marc laisse un message vocal au garagiste et lui envoi un email;
+        stop
+        endif
+    else (non)
+    :marc informe le garagiste que les pièces ne sont pas disponibles;
+    stop
+    endif
+:marc est à jour dans le traitement des demandes;
+end
+@enduml

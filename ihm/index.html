@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sommaire – Outil du commercial</title>
+
+  <link rel="stylesheet" href="css/reset.css">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/composants.css">
+
+  <script src="js/app.js" defer></script>
+  <script src="js/vendor/cdn.min.js" defer></script>
+</head>
+<!-- Sommaire du prototype : un lien vers le style guide et vers chaque page de pages/. Pas un écran du MVP. -->
+<body class="gabarit-pc" x-data>
+
+  <header class="bandeau entete-pc">
+    <div class="entete-pc-haut">
+      <p class="entete-pc-nom">Outil du commercial</p>
+      <button type="button" class="bouton-icone interrupteur-theme"
+            aria-label="Thème sombre : désactivé"
+            :aria-label="$store.theme.sombre ? 'Thème sombre : activé' : 'Thème sombre : désactivé'"
+            @click="$store.theme.basculer()">
+      <svg x-show="!$store.theme.sombre" class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      <svg x-show="$store.theme.sombre" x-cloak class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+    </button>
+    </div>
+  </header>
+
+  <main class="gabarit-pc-contenu">
+    <h1 class="titre-ecran">Outil du commercial</h1>
+    <p class="texte-secondaire">L'outil de Marc, commercial en pièces auto, pour ressaisir ses commandes plus vite le soir, ne plus oublier une demande de prix et contrôler ses commissions.</p>
+
+    <section class="liste-pages" aria-labelledby="style">
+      <h2 id="style">Style guide</h2>
+      <ul class="carte-liste" role="list">
+        <li>
+          <a class="bouton-texte" href="styleguide.html">Style guide</a>
+          <p class="texte-secondaire">Les couleurs, les textes, les boutons et les composants utilisés dans toutes les pages.</p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="liste-pages" aria-labelledby="deverrouiller">
+      <h2 id="deverrouiller">Déverrouiller l'outil</h2>
+      <ul class="carte-liste" role="list">
+        <li>
+          <a class="bouton-texte" href="pages/m1-deverrouiller.html">M1 · Déverrouiller (téléphone)</a>
+          <p class="texte-secondaire">Marc saisit son code d'accès ou utilise son empreinte.</p>
+        </li>
+        <li>
+          <a class="bouton-texte" href="pages/p1-deverrouiller.html">P1 · Déverrouiller (PC)</a>
+          <p class="texte-secondaire">Marc saisit son code d'accès au clavier.</p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="liste-pages" aria-labelledby="objectif-1-telephone">
+      <h2 id="objectif-1-telephone">Noter une commande pendant la visite (téléphone)</h2>
+      <ul class="carte-liste" role="list">
+        <li>
+          <a class="bouton-texte" href="pages/m2-accueil.html">M2 · Accueil</a>
+          <p class="texte-secondaire">Le point de départ : nouvelle commande, nouvelle demande de prix et ce qui reste à traiter.</p>
+        </li>
+        <li>
+          <a class="bouton-texte" href="pages/m3-choisir-le-garage.html">M3 · Choisir le garage</a>
+          <p class="texte-secondaire">La liste des garages, avec une recherche, pour choisir celui qui commande.</p>
+        </li>
+        <li>
+          <a class="bouton-texte" href="pages/m3b-ajouter-un-nouveau-garage.html">M3b · Nouveau garage</a>
+          <p class="texte-secondaire">Le formulaire pour ajouter un garage sans quitter la saisie.</p>
+        </li>
+        <li>
+          <a class="bouton-texte" href="pages/m4-ajouter-les-lignes.html">M4 · Ajouter les lignes</a>
+          <p class="texte-secondaire">La saisie des pièces commandées : référence, quantité et fournisseur.</p>
+        </li>
+        <li>
+          <a class="bouton-texte" href="pages/m5-choisir-le-fournisseur.html">M5 · Choisir le fournisseur</a>
+          <p class="texte-secondaire">Le choix du fournisseur quand l'outil ne peut pas le proposer seul.</p>
+        </li>
+        <li>
+          <a class="bouton-texte" href="pages/m6-resume-de-la-commande.html">M6 · Résumé de la commande</a>
+          <p class="texte-secondaire">La dernière vérification avant d'enregistrer ; sans ligne saisie, la page renvoie à M4.</p>
+        </li>
+        <li>
+          <a class="bouton-texte" href="pages/m7-confirmation-d-enregistrement.html">M7 · Commande enregistrée</a>
+          <p class="texte-secondaire">La confirmation que la commande est bien enregistrée.</p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="liste-pages" aria-labelledby="objectif-1-pc">
+      <h2 id="objectif-1-pc">Saisir les commandes le soir (PC)</h2>
+      <ul class="carte-liste" role="list">
+        <li>
+          <a class="bouton-texte" href="pages/d1-recapitulatif-du-soir.html">D1 · Récapitulatif du soir</a>
+          <p class="texte-secondaire">Ce qu'il reste à saisir chez chaque fournisseur.</p>
+        </li>
+        <li>
+          <a class="bouton-texte" href="pages/d2-detail-d-un-fournisseur.html">D2 · Détail d'un fournisseur</a>
+          <p class="texte-secondaire">Les lignes à recopier sur le site du fournisseur, à marquer comme saisies, à modifier ou à supprimer.</p>
+        </li>
+        <li>
+          <a class="bouton-texte" href="pages/d4-fin-de-soiree.html?etat=fin">D4 · Fin de soirée</a>
+          <p class="texte-secondaire">Le message de fin quand toutes les lignes sont saisies, avec le temps passé.</p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="liste-pages" aria-labelledby="objectif-2">
+      <h2 id="objectif-2">Traiter les demandes de prix (téléphone)</h2>
+      <ul class="carte-liste" role="list">
+        <li>
+          <a class="bouton-texte" href="pages/n3-choisir-le-garage-demande.html">N3 · Choisir le garage</a>
+          <p class="texte-secondaire">La liste des garages, pour choisir celui qui demande un prix.</p>
+        </li>
+        <li>
+          <a class="bouton-texte" href="pages/n4-saisir-la-demande.html">N4 · Saisir la demande</a>
+          <p class="texte-secondaire">Le formulaire pour noter une demande de prix, même sans référence.</p>
+        </li>
+        <li>
+          <a class="bouton-texte" href="pages/n5-confirmation-demande.html">N5 · Demande enregistrée</a>
+          <p class="texte-secondaire">La confirmation que la demande est bien enregistrée.</p>
+        </li>
+        <li>
+          <a class="bouton-texte" href="pages/t1-liste-des-demandes.html">T1 · Liste des demandes</a>
+          <p class="texte-secondaire">Les demandes à traiter, répondues et non disponibles.</p>
+        </li>
+        <li>
+          <a class="bouton-texte" href="pages/t2-detail-d-une-demande.html">T2 · Détail d'une demande</a>
+          <p class="texte-secondaire">Une demande complète, avec les coordonnées du garage pour lui répondre.</p>
+        </li>
+        <li>
+          <a class="bouton-texte" href="pages/t3-enregistrer-la-reponse.html">T3 · Enregistrer la réponse</a>
+          <p class="texte-secondaire">Ce que Marc a répondu au garagiste : pièce disponible ou non.</p>
+        </li>
+        <li>
+          <a class="bouton-texte" href="pages/t4-completer-ou-modifier.html">T4 · Compléter ou modifier</a>
+          <p class="texte-secondaire">Le formulaire pour compléter une demande ou la corriger.</p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="liste-pages" aria-labelledby="objectif-3">
+      <h2 id="objectif-3">Contrôler les commissions (PC)</h2>
+      <ul class="carte-liste" role="list">
+        <li>
+          <a class="bouton-texte" href="pages/c1-commissions-du-mois.html">C1 · Commissions du mois</a>
+          <p class="texte-secondaire">Les relevés du mois : ceux qui manquent, à contrôler ou contrôlés.</p>
+        </li>
+        <li>
+          <a class="bouton-texte" href="pages/c2-ajouter-un-releve.html">C2 · Ajouter un relevé</a>
+          <p class="texte-secondaire">Le dépôt du relevé de commissions PDF d'un fournisseur.</p>
+        </li>
+        <li>
+          <a class="bouton-texte" href="pages/c3-verifier-les-lignes-lues.html">C3 · Vérifier les lignes lues</a>
+          <p class="texte-secondaire">Ce que l'outil a lu dans le relevé, à vérifier avant la comparaison.</p>
+        </li>
+        <li>
+          <a class="bouton-texte" href="pages/c3b-releve-illisible.html">C3b · Relevé illisible</a>
+          <p class="texte-secondaire">Pourquoi le relevé n'a pas pu être utilisé, et quoi faire.</p>
+        </li>
+        <li>
+          <a class="bouton-texte" href="pages/c4-rapport-du-releve.html">C4 · Rapport du relevé</a>
+          <p class="texte-secondaire">La comparaison du relevé avec les commandes, jusqu'à le marquer comme contrôlé.</p>
+        </li>
+        <li>
+          <a class="bouton-texte" href="pages/c5-detail-d-un-ecart.html">C5 · Détail d'un écart</a>
+          <p class="texte-secondaire">D'où vient un écart, pour le réclamer ou le marquer « Non fondé ».</p>
+        </li>
+        <li>
+          <a class="bouton-texte" href="pages/c7-liste-des-ecarts.html">C7 · Écarts par fournisseur</a>
+          <p class="texte-secondaire">Tous les écarts, à vérifier, réclamés, réglés ou non fondés.</p>
+        </li>
+        <li>
+          <a class="bouton-texte" href="pages/c9-historique-des-releves.html">C9 · Historique des relevés</a>
+          <p class="texte-secondaire">Les relevés classés par mois et par fournisseur.</p>
+        </li>
+        <li>
+          <a class="bouton-texte" href="pages/c10-regles-de-commission.html">C10 · Règles de commission</a>
+          <p class="texte-secondaire">La règle qui sert à calculer la commission attendue de chaque fournisseur.</p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="liste-pages" aria-labelledby="gestion">
+      <h2 id="gestion">Garages et réglages (PC)</h2>
+      <ul class="carte-liste" role="list">
+        <li>
+          <a class="bouton-texte" href="pages/g1-garages.html">G1 · Garages</a>
+          <p class="texte-secondaire">La liste des garages, pour corriger ou effacer leurs coordonnées.</p>
+        </li>
+        <li>
+          <a class="bouton-texte" href="pages/r1-reglages.html">R1 · Réglages</a>
+          <p class="texte-secondaire">Le code d'accès, l'adresse email et le temps de saisie du soir.</p>
+        </li>
+      </ul>
+    </section>
+  </main>
+  <!-- Pied de page : liens vers les deux pages légales, sur chaque page. -->
+  <footer class="pied-de-page">
+    <ul role="list">
+      <li><a class="bouton-texte" href="pages/mentions-legales.html" target="_blank" rel="noopener">Mentions légales (nouvel onglet)</a></li>
+      <li><a class="bouton-texte" href="pages/confidentialite.html" target="_blank" rel="noopener">Politique de confidentialité (nouvel onglet)</a></li>
+    </ul>
+  </footer>
+</body>
+</html>

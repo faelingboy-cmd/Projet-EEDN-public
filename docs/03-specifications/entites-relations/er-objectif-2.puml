@@ -1,0 +1,52 @@
+@startuml er-objectif-2
+
+title Diagramme entité-relation pour l'objectif 2
+
+entity "garage" as garage {
+    *id
+    --
+    nom
+    adresse
+    telephone
+    email
+}
+
+entity "request" as request {
+    *id
+    --
+    date_demande
+    quantite
+    note
+    urgence
+    statut
+    prix_donne
+    date_reponse
+}
+
+entity "product" as product {
+    *id
+    --
+    reference
+    nom
+    description
+}
+
+entity "supplier" as supplier {
+    *id
+    --
+    nom
+    site_web
+}
+
+entity "supplier_product" as supplier_product {
+    *id
+    --
+    reference_fournisseur
+}
+
+garage ||--o{ request
+product |o--o{ request
+product ||--|{ supplier_product
+supplier ||--|{ supplier_product
+
+@enduml

@@ -1,0 +1,45 @@
+# --- Systèmes d'exploitation ---
+.DS_Store
+Thumbs.db
+desktop.ini
+$RECYCLE.BIN/
+
+# --- Éditeurs ---
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/
+*.swp
+*~
+
+# --- Fichiers temporaires Office ---
+~$*
+
+# --- Secrets et identifiants (ne jamais versionner) ---
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+secrets/
+
+# --- Données réelles de Marc (confidentielles, RGPD) ---
+# Le dépôt ne contient que des données fictives.
+donnees-reelles/
+ressources/prive/
+*-reel.*
+*_reel.*
+
+# --- Exports lourds ---
+*.mp4
+*.m4a
+*.mov
+*.zip
+
+# --- Paramètres locaux de Claude ---
+.claude/settings.local.json
+
+# --- Code (à compléter quand l'outil sera choisi) ---
+node_modules/
+dist/
+build/

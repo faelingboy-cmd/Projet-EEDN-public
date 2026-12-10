@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Demande enregistrée – Outil du commercial</title>
+
+  <link rel="stylesheet" href="../css/reset.css">
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/composants.css">
+
+  <script src="../js/app.js" defer></script>
+  <script src="../js/vendor/cdn.min.js" defer></script>
+</head>
+<!-- N5 Confirmation de la demande de prix, téléphone. Gabarit : Téléphone · fin.
+     Fiche : .claude/skills/projet-eedn-code/ecrans/N5-confirmation-demande.md ;
+     maquette : docs/05-design/N5-confirmation-demande.pdf. État de démo : ?etat=hors-connexion. -->
+<body class="gabarit-telephone gabarit-fin" x-data="confirmationDemande('m2-accueil.html')">
+
+  <header class="bandeau entete-mobile">
+    <h1 class="entete-mobile-titre">Nouvelle demande</h1>
+    <button type="button" class="bouton-icone interrupteur-theme"
+            aria-label="Thème sombre : désactivé"
+            :aria-label="$store.theme.sombre ? 'Thème sombre : activé' : 'Thème sombre : désactivé'"
+            @click="$store.theme.basculer()">
+      <svg x-show="!$store.theme.sombre" class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      <svg x-show="$store.theme.sombre" x-cloak class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+    </button>
+  </header>
+  <main class="gabarit-contenu">
+    <div role="status">
+      <template x-if="horsConnexion">
+        <div class="message message-ecran"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M4.929 4.929 19.07 19.071"/></svg><p>Hors connexion : vos commandes et demandes sont enregistrées sur le téléphone.</p></div>
+      </template>
+    </div>
+
+    <div class="bloc-fin">
+      <svg class="icone bloc-fin-icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+
+      <div class="bloc-fin-annonce" role="status">
+        <template x-if="afficherMessage">
+          <div class="bloc-fin-annonce">
+            <p class="bloc-fin-message">Demande enregistrée</p>
+            <p><strong x-text="demande.garage + ' · statut « ' + demande.statut + ' »'"></strong>
+              <span class="etiquette etiquette-urgente" x-show="demande.urgente">URGENT</span>
+            </p>
+            <p x-text="horsConnexion ? 'Enregistrée sur le téléphone. Elle sera envoyée dès que la connexion revient.' : 'Demande synchronisée'"></p>
+            <template x-if="!demande.reference">
+              <p class="message message-ecran"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><span>Cette demande est « À compléter » : la référence manque.</span></p>
+            </template>
+          </div>
+        </template>
+      </div>
+
+    </div>
+  </main>
+
+  <div class="gabarit-bas">
+    <a class="bouton-principal" href="n3-choisir-le-garage-demande.html" x-ref="nouvelleDemande"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>Nouvelle demande</a>
+    <a class="bouton-texte" href="m2-accueil.html">Retour à l'accueil</a>
+  </div>
+
+  <!-- Pied de page : liens vers les deux pages légales, sur chaque page. -->
+  <footer class="pied-de-page">
+    <ul role="list">
+      <li><a class="bouton-texte" href="mentions-legales.html" target="_blank" rel="noopener">Mentions légales (nouvel onglet)</a></li>
+      <li><a class="bouton-texte" href="confidentialite.html" target="_blank" rel="noopener">Politique de confidentialité (nouvel onglet)</a></li>
+    </ul>
+  </footer>
+</body>
+</html>

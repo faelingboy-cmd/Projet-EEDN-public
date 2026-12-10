@@ -1,0 +1,49 @@
+@startuml
+title Traiter les commandes de la journées
+start
+:ouvrir l’application d’enregistrement des commandes;
+:entrer les commandes des garagistes;
+:enregistrer les commandes dans le système;
+:l'application trie les commandes par fournisseur;
+if (la référence de la commande correspond au fournisseur 1) then (oui)
+  :Classer la commande dans le dossier du fournisseur 1;
+else (non)
+:classer dans le bon dossier;
+endif
+  if (la référence de la commande correspond au fournisseur 2) then (oui)
+    :Classer la commande dans le dossier du fournisseur 2;
+  else (non)
+  :classer dans le bon dossier;
+endif
+  if (la référence de la commande correspond au fournisseur 3) then (oui)
+  :Classer la commande dans le dossier du fournisseur 3;
+  else (non)
+  :classer dans le bon dossier;
+endif
+:Marc ouvre son application pour passer ses commades aux fournisseurs;
+:il ouvre le dossier du fournisseur 1;
+if (toutes les référence correspondent au bon fournisseur) then (oui )
+:Marc passe sa commande sur le site du fournisseur 1;
+else (non)
+:marc replace la commande dans le bon dossier;
+endif
+:Marc ouvre le dossier du fournisseur 2;
+if (toutes les référence correspondent au bon fournisseur) then (oui )
+:Marc passe sa commande sur le site du fournisseur 2;
+else (non)
+:marc replace la commande dans le bon dossier;
+endif
+:Marc ouvre le dossier du fournisseur 3;
+if (toutes les référence correspondent au bon fournisseur) then (oui )
+:Marc passe sa commande sur le site du fournisseur 3;
+else (non)
+:marc replace la commande dans le bon dossier;
+endif
+:Marc vérifie que toutes les commandes ont été passées et que les dossiers sont vides;
+if (toutes les commandes ont été passées et que les dossiers sont vides) then (oui)
+  :Marc ferme son application;
+else (non)
+  :Marc passe les commandes restantes;
+endif
+:toutes ses commandes sont passées, il a fini sa journée;
+@enduml

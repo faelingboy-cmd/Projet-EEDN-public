@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Enregistrer la réponse – Outil du commercial</title>
+
+  <link rel="stylesheet" href="../css/reset.css">
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/composants.css">
+
+  <script src="../js/app.js" defer></script>
+  <script src="../js/vendor/cdn.min.js" defer></script>
+</head>
+<!-- T3 Enregistrer la réponse, téléphone. Gabarit : Téléphone · étape de saisie.
+     Fiche : .claude/skills/projet-eedn-code/ecrans/T3-enregistrer-la-reponse.md ;
+     maquette : docs/05-design/T3-enregistrer-la-reponse.pdf.
+     Ouvrir depuis T2 pour choisir la demande. Les cas A et B se testent avec les boutons radio. -->
+<body class="gabarit-telephone gabarit-suivi-demandes saisie-reponse" x-data="enregistrementReponse">
+  <header class="bandeau entete-mobile">
+    <a class="bouton-icone bouton-retour" href="t2-detail-d-une-demande.html" :href="retour" aria-label="Retour"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></a>
+    <h1 class="entete-mobile-titre">Enregistrer la réponse</h1>
+    <button type="button" class="bouton-icone interrupteur-theme"
+            aria-label="Thème sombre : désactivé"
+            :aria-label="$store.theme.sombre ? 'Thème sombre : activé' : 'Thème sombre : désactivé'"
+            @click="$store.theme.basculer()">
+      <svg x-show="!$store.theme.sombre" class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      <svg x-show="$store.theme.sombre" x-cloak class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+    </button>
+  </header>
+
+  <main class="gabarit-contenu" x-show="demande?.statut === 'À traiter'" x-cloak>
+    <form class="formulaire" id="formulaire-reponse" novalidate @submit.prevent="enregistrer()">
+      <p class="rappel-garage">
+        <span><strong class="rappel-garage-nom" x-text="demande?.garage"></strong> · <span :class="{ 'texte-reference': demande?.reference }" x-text="demande?.reference ? 'Réf. ' + demande.reference : 'Sans référence'"></span> · qté <span class="texte-reference" x-text="demande?.quantite || '—'"></span></span>
+      </p>
+
+      <fieldset class="groupe-radios">
+        <legend class="libelle">Réponse donnée au garagiste</legend>
+        <div class="groupe-radios-liste">
+          <label class="choix-radio" for="t3-disponible">
+            <input id="t3-disponible" type="radio" name="reponse" value="Répondue" x-model="reponse" x-ref="disponible" @change="erreurPrix = false">
+            <span class="choix-radio-libelle">Pièce disponible</span>
+          </label>
+          <label class="choix-radio" for="t3-non-disponible">
+            <input id="t3-non-disponible" type="radio" name="reponse" value="Non disponible" x-model="reponse" @change="erreurPrix = false">
+            <span class="choix-radio-libelle">Pièce non disponible</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <div class="texte-masque" role="status" x-text="reponse === 'Répondue' ? 'Prix donné au garagiste (obligatoire)' : ''"></div>
+      <div class="champ-formulaire" x-show="reponse === 'Répondue'">
+        <label class="libelle" for="t3-prix">Prix donné au garagiste (obligatoire)</label>
+        <div class="champ-cadre">
+          <input class="champ texte-reference" id="t3-prix" type="text" inputmode="decimal" autocomplete="off" required
+                 x-model="prix" x-ref="prix" :disabled="reponse !== 'Répondue'" @input="erreurPrix = false"
+                 :aria-invalid="erreurPrix ? 'true' : null" :aria-describedby="erreurPrix ? 't3-euros t3-erreur-prix' : 't3-euros'">
+          <span class="saisie-reponse-unite" id="t3-euros">€</span>
+        </div>
+        <div id="t3-erreur-prix" role="alert">
+          <template x-if="erreurPrix">
+            <p class="message message-champ message-alerte"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span>Prix donné au garagiste : indiquez le prix.</span></p>
+          </template>
+        </div>
+      </div>
+
+      <p class="texte-secondaire">Date de la réponse : aujourd'hui, ajoutée automatiquement.</p>
+    </form>
+  </main>
+
+  <div class="gabarit-bas" x-show="demande?.statut === 'À traiter'" x-cloak>
+    <p class="texte-secondaire" id="t3-raison" x-show="!reponse">Choisissez une réponse pour continuer.</p>
+    <button class="bouton-principal" type="submit" form="formulaire-reponse" disabled
+            :disabled="!reponse || enregistrement" :aria-describedby="!reponse ? 't3-raison' : null"
+            x-text="libelleEnregistrement">Enregistrer la réponse</button>
+  </div>
+  <!-- Pied de page : liens vers les deux pages légales, sur chaque page. -->
+  <footer class="pied-de-page">
+    <ul role="list">
+      <li><a class="bouton-texte" href="mentions-legales.html" target="_blank" rel="noopener">Mentions légales (nouvel onglet)</a></li>
+      <li><a class="bouton-texte" href="confidentialite.html" target="_blank" rel="noopener">Politique de confidentialité (nouvel onglet)</a></li>
+    </ul>
+  </footer>
+</body>
+</html>

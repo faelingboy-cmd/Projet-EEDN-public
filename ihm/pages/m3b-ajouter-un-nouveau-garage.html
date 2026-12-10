@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nouveau garage – Outil du commercial</title>
+
+  <link rel="stylesheet" href="../css/reset.css">
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/composants.css">
+
+  <script src="../js/app.js" defer></script>
+  <script src="../js/vendor/cdn.min.js" defer></script>
+</head>
+<!-- M3b Ajouter un nouveau garage, téléphone. Fiche : .claude/skills/design-system/ecrans/M3b-ajouter-un-nouveau-garage.md ;
+     maquette : docs/05-design/M3b-ajouter-un-nouveau-garage.pdf. Gabarit : Téléphone · étape de saisie.
+     Erreurs par le vrai bouton (nom vide, téléphone ou email mal écrit, nom déjà enregistré : « Garage A »).
+     Autres états : ?etat=hors-connexion et ?depuis=t2 avec la demande choisie (variante « Compléter le garage »). -->
+<body class="gabarit-telephone" x-data="nouveauGarage('m4-ajouter-les-lignes.html')">
+
+  <header class="bandeau entete-mobile">
+    <a class="bouton-icone bouton-retour" aria-label="Retour" href="m3-choisir-le-garage.html" :href="retour"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></a>
+    <h1 class="entete-mobile-titre" x-text="completerGarage ? 'Compléter le garage' : 'Nouveau garage'">Nouveau garage</h1>
+    <button type="button" class="bouton-icone interrupteur-theme"
+            aria-label="Thème sombre : désactivé"
+            :aria-label="$store.theme.sombre ? 'Thème sombre : activé' : 'Thème sombre : désactivé'"
+            @click="$store.theme.basculer()">
+      <svg x-show="!$store.theme.sombre" class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      <svg x-show="$store.theme.sombre" x-cloak class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+    </button>
+  </header>
+
+  <main class="gabarit-contenu">
+    <!-- Encart « Hors connexion » : zone toujours présente, pour être annoncée quand le réseau tombe. -->
+    <div role="status">
+      <template x-if="horsConnexion">
+        <div class="message message-ecran"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M4.929 4.929 19.07 19.071"/></svg><p>Hors connexion : vos commandes et demandes sont enregistrées sur le téléphone.</p></div>
+      </template>
+    </div>
+
+    <!-- Nom déjà enregistré (planche 5) : le doublon n'est pas créé ; Marc choisit ce garage ou corrige le nom. -->
+    <div role="alert">
+      <template x-if="doublon">
+        <div class="message message-ecran message-alerte bloc-doublon">
+          <p class="message message-champ message-alerte"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span>Un garage porte déjà ce nom : <span x-text="doublon"></span>.</span></p>
+          <button class="bouton-secondaire" type="button" x-init="$nextTick(() => $el.focus())" @click="choisirExistant()">Choisir ce garage</button>
+        </div>
+      </template>
+    </div>
+
+    <form class="formulaire" id="m3b-formulaire" novalidate @submit.prevent="enregistrer()">
+      <div class="champ-formulaire">
+        <label class="libelle" for="m3b-nom">Nom du garage (obligatoire)</label>
+        <div class="champ-cadre">
+          <input class="champ" id="m3b-nom" type="text" autocomplete="off" x-ref="nom" x-model="nom"
+                 :readonly="completerGarage" :aria-invalid="erreurNom ? 'true' : null" aria-describedby="m3b-nom-message">
+          <svg x-show="erreurNom" x-cloak class="icone champ-icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+        </div>
+        <div id="m3b-nom-message" role="alert">
+          <template x-if="erreurNom">
+            <p class="message message-champ message-alerte"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span>Nom du garage : remplissez ce champ.</span></p>
+          </template>
+        </div>
+      </div>
+
+      <div class="champ-formulaire" x-show="!completerGarage">
+        <label class="libelle" for="m3b-adresse">Adresse (facultatif)</label>
+        <input class="champ" id="m3b-adresse" type="text" autocomplete="off" x-ref="adresse" x-model="adresse">
+      </div>
+
+      <div class="champ-formulaire" x-show="!completerGarage || !coordonnees.telephone">
+        <label class="libelle" for="m3b-telephone">Téléphone (facultatif)</label>
+        <div class="champ-cadre">
+          <input class="champ" id="m3b-telephone" type="tel" inputmode="tel" autocomplete="off" x-ref="telephone" x-model="telephone"
+                 :aria-invalid="erreurTelephone ? 'true' : null" aria-describedby="m3b-telephone-message">
+          <svg x-show="erreurTelephone" x-cloak class="icone champ-icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+        </div>
+        <div id="m3b-telephone-message" role="alert">
+          <template x-if="erreurTelephone">
+            <p class="message message-champ message-alerte"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span>Téléphone : vérifiez le numéro.</span></p>
+          </template>
+        </div>
+      </div>
+
+      <div class="champ-formulaire" x-show="!completerGarage || !coordonnees.email">
+        <label class="libelle" for="m3b-email">Email (facultatif)</label>
+        <div class="champ-cadre">
+          <input class="champ" id="m3b-email" type="email" inputmode="email" autocomplete="off" x-ref="email" x-model="email"
+                 :aria-invalid="erreurEmail ? 'true' : null" aria-describedby="m3b-email-message">
+          <svg x-show="erreurEmail" x-cloak class="icone champ-icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+        </div>
+        <div id="m3b-email-message" role="alert">
+          <template x-if="erreurEmail">
+            <p class="message message-champ message-alerte"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span>Email : vérifiez l'adresse.</span></p>
+          </template>
+        </div>
+      </div>
+
+      <!-- Mention d'information (annotation 3) : texte du wireframe, à valider avec Marc. -->
+      <div class="message message-discret">
+        <svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+        <p>Ces informations servent uniquement à Marc pour gérer les commandes de ce garage.</p>
+      </div>
+    </form>
+  </main>
+
+  <div class="gabarit-bas">
+    <button class="bouton-principal" type="submit" form="m3b-formulaire"
+            x-text="completerGarage ? 'Enregistrer les coordonnées' : 'Enregistrer le garage'">Enregistrer le garage</button>
+  </div>
+
+  <!-- Pied de page : liens vers les deux pages légales, sur chaque page. -->
+  <footer class="pied-de-page">
+    <ul role="list">
+      <li><a class="bouton-texte" href="mentions-legales.html" target="_blank" rel="noopener">Mentions légales (nouvel onglet)</a></li>
+      <li><a class="bouton-texte" href="confidentialite.html" target="_blank" rel="noopener">Politique de confidentialité (nouvel onglet)</a></li>
+    </ul>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Détail d'un écart – Outil du commercial</title>
+
+  <link rel="stylesheet" href="../css/reset.css">
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/composants.css">
+
+  <script src="../js/app.js" defer></script>
+  <script src="../js/vendor/cdn.min.js" defer></script>
+</head>
+<!-- C5 Détail d'un écart, PC. Fiches C5, C5b et C6 dans .claude/skills/projet-eedn-code/ecrans/.
+     Maquettes C5, C5b et C6 dans docs/05-design/.
+     Gabarit : PC · page de travail. C5b et C6 s'ouvrent depuis C5.
+     États : ?etat=reclame | non-fonde | regle | controle | hors-connexion.
+     Exemples : ?ecart=A | B | C | D. Coordonnées C6 : ?fournisseur=1 | 2 | 3. -->
+<body class="gabarit-pc" x-data="detailEcart"
+      @offline.window="connexionChangee()" @online.window="connexionChangee()"
+      @pageshow.window="restaurerDepuisHistorique($event)">
+
+  <header class="bandeau entete-pc">
+    <div class="entete-pc-haut">
+      <p class="entete-pc-nom">Outil du commercial</p>
+      <div class="entete-pc-outils">
+        <a class="bouton-icone" href="r1-reglages.html" aria-label="Réglages"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg></a>
+        <button type="button" class="bouton-icone interrupteur-theme"
+                aria-label="Thème sombre : désactivé"
+                :aria-label="$store.theme.sombre ? 'Thème sombre : activé' : 'Thème sombre : désactivé'"
+                @click="$store.theme.basculer()">
+          <svg x-show="!$store.theme.sombre" class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+          <svg x-show="$store.theme.sombre" x-cloak class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav class="menu-principal" aria-label="Menu principal">
+      <ul>
+        <li><a class="lien-menu" href="d1-recapitulatif-du-soir.html">Récapitulatif du soir</a></li>
+        <li><a class="lien-menu" href="c1-commissions-du-mois.html" :href="lienCommissions(mois, horsConnexionForce)" aria-current="page">Commissions</a></li>
+        <li><a class="lien-menu" href="c7-liste-des-ecarts.html">Écarts</a></li>
+        <li><a class="lien-menu" href="c9-historique-des-releves.html">Historique des relevés</a></li>
+        <li><a class="lien-menu" href="c10-regles-de-commission.html">Règles de commission</a></li>
+        <li><a class="lien-menu" href="g1-garages.html">Garages</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="gabarit-pc-contenu detail-ecart">
+    <div id="c5-hors-connexion" role="status">
+      <template x-if="messageConnexion">
+        <div class="message message-ecran">
+          <!-- @license lucide-static v1.89.0 - ISC --><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M4.929 4.929 19.07 19.071"/></svg>
+          <p x-text="messageConnexion"></p>
+        </div>
+      </template>
+    </div>
+
+    <a class="bouton-texte detail-ecart-retour" href="c4-rapport-du-releve.html" :href="lienRetour">
+      <!-- @license lucide-static v1.89.0 - ISC --><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+      <span x-text="libelleRetour">Retour au rapport</span>
+    </a>
+
+    <div role="status">
+      <template x-if="messageAction">
+        <div class="message message-ecran message-succes">
+          <!-- @license lucide-static v1.89.0 - ISC --><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+          <p x-text="messageAction"></p>
+        </div>
+      </template>
+    </div>
+
+    <p class="texte-masque" role="status" x-text="annonceStatut"></p>
+
+    <div role="alert">
+      <template x-if="erreurMemoire && !dialogueActif">
+        <div class="message message-ecran message-alerte">
+          <!-- @license lucide-static v1.89.0 - ISC --><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+          <p x-text="erreurMemoire"></p>
+        </div>
+      </template>
+    </div>
+
+    <div class="titre-page titre-page-releve detail-ecart-titre">
+      <div>
+        <h1 class="titre-ecran" tabindex="-1" x-ref="titre">Détail d'un écart</h1>
+        <p class="libelle" x-text="'Écart · ' + nomFournisseur + ' · ' + libelleMois">Écart · Fournisseur 1 · [mois]</p>
+      </div>
+      <p class="libelle detail-ecart-statut">Statut : <span x-text="statut">À vérifier</span></p>
+    </div>
+
+    <section class="comparaison-ecart" aria-labelledby="c5-type">
+      <div class="detail-ecart-type">
+        <h2 class="rapport-avec-icone" id="c5-type">
+          <!-- @license lucide-static v1.89.0 - ISC --><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+          <span x-text="type"></span>
+        </h2>
+        <p class="texte-secondaire" x-text="explication"></p>
+      </div>
+
+      <div class="detail-ecart-colonnes">
+        <section class="carte-liste detail-ecart-bloc">
+          <h3>Votre commande</h3>
+          <dl>
+            <div class="paire">
+              <dt>Commande</dt>
+              <dd :class="cas === 'C' ? 'texte-secondaire' : 'texte-reference'"
+                  x-text="cas === 'C' ? 'aucune trouvée' : numeroCommande"></dd>
+            </div>
+            <div class="paire" x-show="cas !== 'C'"><dt>Date</dt><dd>[date]</dd></div>
+          </dl>
+        </section>
+
+        <section class="carte-liste detail-ecart-bloc">
+          <h3>Ligne du relevé</h3>
+          <dl>
+            <template x-if="cas === 'B'">
+              <div class="paire"><dt>Ligne</dt><dd class="texte-secondaire">aucune trouvée</dd></div>
+            </template>
+            <template x-if="cas !== 'B'">
+              <div class="paire"><dt>Commande</dt><dd class="texte-reference" x-text="numeroCommande"></dd></div>
+            </template>
+            <div class="paire" x-show="cas !== 'B'"><dt>Montant</dt><dd class="texte-reference">[montant] €</dd></div>
+            <div class="paire" x-show="cas !== 'B'"><dt>Commission versée</dt><dd class="texte-reference">[commission] €</dd></div>
+          </dl>
+        </section>
+      </div>
+
+      <section class="carte-liste detail-ecart-bloc">
+        <h3>Calcul</h3>
+        <dl>
+          <div class="paire" x-show="cas === 'A'"><dt>Règle appliquée</dt><dd>[description] · [taux]</dd></div>
+          <div class="paire">
+            <dt>Commission attendue</dt>
+            <dd>
+              <span class="texte-reference" x-show="cas === 'A'">[commission] €</span>
+              <span x-show="cas === 'B'">inconnue (la commande n'a pas de montant dans l'outil)</span>
+              <span x-show="cas === 'C'">sans objet (aucune commande de votre part)</span>
+            </dd>
+          </div>
+          <div class="paire">
+            <dt>Commission versée</dt>
+            <dd :class="cas === 'B' ? '' : 'texte-reference'" x-text="cas === 'B' ? 'aucune' : '[commission] €'"></dd>
+          </div>
+          <div class="paire" x-show="cas === 'A'"><dt>Différence</dt><dd class="libelle" x-text="difference"></dd></div>
+        </dl>
+      </section>
+    </section>
+
+    <div class="groupe-actions groupe-actions-pc detail-ecart-actions" x-cloak>
+      <p class="groupe-actions-raison texte-secondaire" x-show="rappelTraitement" x-text="rappelTraitement"></p>
+      <button class="bouton-secondaire" type="button" disabled x-ref="nonFonde"
+              :hidden="statut !== 'À vérifier' || controle" :disabled="horsConnexion"
+              :aria-describedby="horsConnexion ? 'c5-hors-connexion' : null"
+              @click="ouvrirDialogue('nonFonde')">Marquer « Non fondé »</button>
+      <button class="bouton-principal" type="button" disabled x-ref="reclamer"
+              :hidden="statut !== 'À vérifier' || controle" :disabled="horsConnexion"
+              :aria-describedby="horsConnexion ? 'c5-hors-connexion' : null"
+              @click="ouvrirDialogue('reclamer')">Réclamer cet écart</button>
+      <button class="bouton-secondaire" type="button" disabled x-ref="annulerNonFonde"
+              :hidden="statut !== 'Non fondé' || controle" :disabled="horsConnexion"
+              :aria-describedby="horsConnexion ? 'c5-hors-connexion' : null"
+              @click="annulerMarquage()">Annuler « Non fondé »</button>
+      <button class="bouton-secondaire" type="button" disabled x-ref="regler"
+              :hidden="statut !== 'Réclamé'" :disabled="horsConnexion"
+              :aria-describedby="horsConnexion ? 'c5-hors-connexion' : null"
+              @click="marquerRegle()">Marquer comme « Réglé »</button>
+    </div>
+  </main>
+
+  <dialog class="dialogue dialogue-pc dialogue-ecart" x-ref="dialogueNonFonde" aria-labelledby="c5b-titre"
+          aria-describedby="c5b-rappel c5b-consequence c5b-annulation" @close="rendreFocus('nonFonde')">
+    <div class="dialogue-contenu">
+      <h2 class="dialogue-titre" id="c5b-titre">Marquer cet écart « Non fondé » ?</h2>
+      <div class="rapport-rappel" id="c5b-rappel">
+        <p x-text="rappelEcart"></p>
+        <p class="texte-secondaire" x-text="rappelDifference"></p>
+      </div>
+      <p id="c5b-consequence">Le statut passera de « À vérifier » à « Non fondé ». L'écart ne sera plus compté dans les [n] écarts à vérifier.</p>
+      <p id="c5b-annulation" class="texte-secondaire">Vous pourrez annuler « Non fondé » depuis le détail de l'écart.</p>
+      <div role="alert">
+        <template x-if="erreurMemoire && dialogueActif === 'nonFonde'">
+          <p class="message message-champ message-alerte">
+            <!-- @license lucide-static v1.89.0 - ISC --><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+            <span x-text="erreurMemoire"></span>
+          </p>
+        </template>
+      </div>
+      <div class="groupe-actions groupe-actions-pc">
+        <button class="bouton-secondaire" type="button" x-ref="annulerDialogueNonFonde" autofocus
+                @click="$refs.dialogueNonFonde.close()">Annuler</button>
+        <button class="bouton-principal" type="button" :disabled="horsConnexion"
+                @click="marquerNonFonde()">Marquer « Non fondé »</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="dialogue dialogue-pc dialogue-ecart" x-ref="dialogueReclamer" aria-labelledby="c6-titre"
+          aria-describedby="c6-rappel" @close="rendreFocus('reclamer')">
+    <div class="dialogue-contenu">
+      <h2 class="dialogue-titre" id="c6-titre">Réclamer l'écart</h2>
+      <div class="rapport-rappel" id="c6-rappel">
+        <p x-text="rappelEcart"></p>
+        <p class="texte-secondaire" x-text="rappelDifference"></p>
+      </div>
+
+      <section class="dialogue-ecart-contact" aria-labelledby="c6-contact">
+        <h3 id="c6-contact" x-text="'Contacter ' + nomFournisseur"></h3>
+
+        <p :hidden="!telephone"><span class="libelle">Téléphone</span> <span class="texte-reference" x-text="telephone"></span> <span class="texte-secondaire">— appel depuis votre téléphone</span></p>
+        <form class="champ-formulaire" :hidden="Boolean(telephone)" x-ref="formulaireTelephone" novalidate
+              @submit.prevent="enregistrerCoordonnee('telephone', $el)">
+          <label class="libelle" for="c6-telephone" x-text="'Téléphone de ' + nomFournisseur + ' (non renseigné)'"></label>
+          <div class="dialogue-ecart-saisie">
+            <div class="champ-cadre">
+              <input class="champ" id="c6-telephone" type="text" inputmode="tel" autocomplete="off"
+                     x-model="saisieTelephone" aria-describedby="c6-telephone-message">
+            </div>
+            <button type="submit" class="bouton-secondaire" :disabled="horsConnexion">Enregistrer</button>
+          </div>
+          <div id="c6-telephone-message" role="alert"></div>
+        </form>
+
+        <div class="dialogue-ecart-email" :hidden="!email">
+          <p><span class="libelle">Email</span> <span class="texte-reference" x-text="email"></span></p>
+          <a class="bouton-secondaire" x-ref="premierEmail" :href="lienEmail">Écrire un email (ouvre votre messagerie)</a>
+        </div>
+        <form class="champ-formulaire" :hidden="Boolean(email)" x-ref="formulaireEmail" novalidate
+              @submit.prevent="enregistrerCoordonnee('email', $el)">
+          <label class="libelle" for="c6-email" x-text="'Email de ' + nomFournisseur + ' (non renseigné)'"></label>
+          <div class="dialogue-ecart-saisie">
+            <div class="champ-cadre">
+              <input class="champ" id="c6-email" type="email" autocomplete="off"
+                     x-model="saisieEmail" aria-describedby="c6-email-message">
+            </div>
+            <button type="submit" class="bouton-secondaire" :disabled="horsConnexion">Enregistrer</button>
+          </div>
+          <div id="c6-email-message" role="alert"></div>
+        </form>
+      </section>
+
+      <div role="alert">
+        <template x-if="erreurMemoire && dialogueActif === 'reclamer'">
+          <p class="message message-champ message-alerte">
+            <!-- @license lucide-static v1.89.0 - ISC --><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+            <span x-text="erreurMemoire"></span>
+          </p>
+        </template>
+      </div>
+      <p class="libelle dialogue-ecart-question">Avez-vous réclamé cet écart au fournisseur ?</p>
+      <div class="groupe-actions groupe-actions-pc">
+        <button class="bouton-secondaire" type="button" x-ref="annulerDialogueReclamer"
+                @click="$refs.dialogueReclamer.close()">Annuler</button>
+        <button class="bouton-principal" type="button" :disabled="horsConnexion"
+                @click="marquerReclame()">Marquer comme « Réclamé »</button>
+      </div>
+    </div>
+  </dialog>
+  <!-- Pied de page : liens vers les deux pages légales, sur chaque page. -->
+  <footer class="pied-de-page">
+    <ul role="list">
+      <li><a class="bouton-texte" href="mentions-legales.html" target="_blank" rel="noopener">Mentions légales (nouvel onglet)</a></li>
+      <li><a class="bouton-texte" href="confidentialite.html" target="_blank" rel="noopener">Politique de confidentialité (nouvel onglet)</a></li>
+    </ul>
+  </footer>
+</body>
+</html>

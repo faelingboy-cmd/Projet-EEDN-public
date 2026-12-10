@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Compléter ou modifier – Outil du commercial</title>
+
+  <link rel="stylesheet" href="../css/reset.css">
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/composants.css">
+
+  <script src="../js/app.js" defer></script>
+  <script src="../js/vendor/cdn.min.js" defer></script>
+</head>
+<!-- T4 Compléter ou modifier, téléphone. Gabarit : Téléphone · étape de saisie.
+     Fiche : .claude/skills/projet-eedn-code/ecrans/T4-completer-ou-modifier.md ;
+     maquette : docs/05-design/T4-completer-ou-modifier.pdf.
+     Ouvrir depuis T2 pour choisir la demande, ou ?exemple=1 pour celle sans référence. -->
+<body class="gabarit-telephone gabarit-suivi-demandes modification-demande" x-data="modificationDemande">
+  <header class="bandeau entete-mobile">
+    <a class="bouton-icone bouton-retour" href="t2-detail-d-une-demande.html" :href="retour" aria-label="Retour" @click="effacerBrouillon()"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></a>
+    <h1 class="entete-mobile-titre" tabindex="-1" x-ref="titre">Compléter ou modifier</h1>
+    <button type="button" class="bouton-icone interrupteur-theme"
+            aria-label="Thème sombre : désactivé"
+            :aria-label="$store.theme.sombre ? 'Thème sombre : activé' : 'Thème sombre : désactivé'"
+            @click="$store.theme.basculer()">
+      <svg x-show="!$store.theme.sombre" class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      <svg x-show="$store.theme.sombre" x-cloak class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+    </button>
+  </header>
+
+  <main class="gabarit-contenu" x-show="demande?.statut === 'À traiter'" x-cloak>
+    <div role="status">
+      <template x-if="!reference.trim() && !erreurContenu">
+        <div class="message message-ecran"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><p>Cette demande est « À compléter » : ajoutez la référence.</p></div>
+      </template>
+    </div>
+    <div role="alert" id="t4-erreur">
+      <template x-if="erreurContenu">
+        <div class="message message-ecran message-alerte"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><p>Indiquez une référence ou une note pour enregistrer la demande.</p></div>
+      </template>
+    </div>
+
+    <form class="formulaire" id="t4-formulaire" novalidate @submit.prevent="validerFormulaire($el) && enregistrer()">
+      <div class="rappel-garage">
+        <p class="rappel-garage-nom" x-text="garage"></p>
+        <a class="bouton-texte" href="n3-choisir-le-garage-demande.html?depuis=t4" :href="changer" x-ref="changer"
+           @click="garderBrouillon($event)" :aria-label="'Changer le garage, actuellement ' + garage">Changer</a>
+      </div>
+
+      <div class="champ-formulaire">
+        <label class="libelle" for="t4-reference">Référence de la pièce (facultatif)</label>
+        <input class="champ champ-reference" id="t4-reference" type="text" autocomplete="off" x-ref="reference" x-model="reference"
+               aria-describedby="t4-reference-message" :aria-describedby="erreurContenu ? 't4-reference-message t4-erreur' : 't4-reference-message'" @input="erreurContenu = false">
+        <div id="t4-reference-message" role="alert"></div>
+      </div>
+
+      <div class="champ-formulaire">
+        <label class="libelle" for="t4-quantite">Quantité (facultatif)</label>
+        <div class="selecteur-quantite">
+          <button class="bouton-secondaire" type="button" aria-label="Diminuer la quantité" @click="changerQuantite(-1)">−</button>
+          <div class="champ-cadre">
+            <input class="champ" id="t4-quantite" type="text" inputmode="numeric" autocomplete="off" data-min="1"
+                   x-ref="quantite" x-model="quantite" aria-describedby="t4-quantite-message">
+          </div>
+          <button class="bouton-secondaire" type="button" aria-label="Augmenter la quantité" @click="changerQuantite(1)">+</button>
+        </div>
+        <div id="t4-quantite-message" role="alert"></div>
+        <p class="texte-masque" role="status" x-text="annonceQuantite"></p>
+      </div>
+
+      <div class="champ-formulaire">
+        <label class="libelle" for="t4-note">Note (facultatif)</label>
+        <textarea class="champ zone-texte" id="t4-note" rows="2" x-model="note" aria-describedby="t4-note-message" @input="erreurContenu = false"></textarea>
+        <div id="t4-note-message" role="alert"></div>
+      </div>
+
+      <div>
+        <label class="interrupteur" for="t4-urgente">
+          <span class="interrupteur-libelle">Demande urgente</span>
+          <span class="interrupteur-etat" aria-hidden="true" x-text="urgente ? 'Oui' : 'Non'">Non</span>
+          <input id="t4-urgente" type="checkbox" role="switch" x-model="urgente" aria-describedby="t4-urgente-message">
+        </label>
+        <div id="t4-urgente-message" role="alert"></div>
+      </div>
+    </form>
+  </main>
+
+  <div class="gabarit-bas" x-show="demande?.statut === 'À traiter'" x-cloak>
+    <button class="bouton-principal" type="submit" form="t4-formulaire" :disabled="enregistrement">Enregistrer les modifications</button>
+    <a class="bouton-texte" href="t2-detail-d-une-demande.html" :href="retour" @click="effacerBrouillon()">Annuler</a>
+  </div>
+  <!-- Pied de page : liens vers les deux pages légales, sur chaque page. -->
+  <footer class="pied-de-page">
+    <ul role="list">
+      <li><a class="bouton-texte" href="mentions-legales.html" target="_blank" rel="noopener">Mentions légales (nouvel onglet)</a></li>
+      <li><a class="bouton-texte" href="confidentialite.html" target="_blank" rel="noopener">Politique de confidentialité (nouvel onglet)</a></li>
+    </ul>
+  </footer>
+</body>
+</html>

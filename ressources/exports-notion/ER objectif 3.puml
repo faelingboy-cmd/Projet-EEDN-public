@@ -1,0 +1,58 @@
+@startuml ER_objectif_3
+
+title Diagramme entité-relation pour l'objectif 3
+
+entity "supplier" as supplier {
+    *id
+    --
+    nom
+    site_web
+}
+
+entity "order" as orders {
+    *id
+    --
+    date
+}
+
+entity "commission_statement" as commission_statement {
+    *id
+    --
+    mois
+    date_reception
+    fichier
+}
+
+entity "statement_line" as statement_line {
+    *id
+    --
+    reference_commande
+    montant
+    commission_versee
+}
+
+entity "commission_rule" as commission_rule {
+    *id
+    --
+    description
+    taux
+}
+
+entity "gap" as gap {
+    *id
+    --
+    type
+    commission_attendue
+    commission_versee
+    statut
+}
+
+supplier ||--o{ commission_statement
+commission_statement ||--|{ statement_line
+orders |o--o{ statement_line
+supplier ||--|{ commission_rule
+orders |o--o{ gap
+statement_line |o--o{ gap
+supplier ||--o{ gap
+
+@enduml

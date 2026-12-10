@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mentions légales – Outil du commercial</title>
+
+  <link rel="stylesheet" href="../css/reset.css">
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/composants.css">
+
+  <script src="../js/app.js" defer></script>
+  <script src="../js/vendor/cdn.min.js" defer></script>
+</head>
+<!-- Mentions légales, téléphone et PC. Ni fiche ni maquette. Gabarit : PC · page de travail, sans menu
+     (la page s'ouvre aussi avant le déverrouillage). Contenu « à définir » : rien n'est inventé.
+     S'ouvre dans un nouvel onglet : la saisie en cours n'est pas perdue. -->
+<body class="gabarit-pc" x-data>
+
+  <header class="bandeau entete-pc">
+    <div class="entete-pc-haut">
+      <p class="entete-pc-nom">Outil du commercial</p>
+      <button type="button" class="bouton-icone interrupteur-theme"
+            aria-label="Thème sombre : désactivé"
+            :aria-label="$store.theme.sombre ? 'Thème sombre : activé' : 'Thème sombre : désactivé'"
+            @click="$store.theme.basculer()">
+      <svg x-show="!$store.theme.sombre" class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      <svg x-show="$store.theme.sombre" x-cloak class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+    </button>
+    </div>
+  </header>
+
+  <main class="gabarit-pc-contenu">
+    <h1 class="titre-ecran">Mentions légales</h1>
+    <p class="texte-secondaire">Pour revenir à l'outil, fermez cet onglet.</p>
+
+    <section class="liste-pages">
+      <h2>Éditeur</h2>
+      <p class="texte-secondaire">À définir.</p>
+    </section>
+
+    <section class="liste-pages">
+      <h2>Directeur de la publication</h2>
+      <p class="texte-secondaire">À définir.</p>
+    </section>
+
+    <section class="liste-pages">
+      <h2>Hébergeur</h2>
+      <p class="texte-secondaire">À définir.</p>
+    </section>
+
+    <section class="liste-pages">
+      <h2>Contact</h2>
+      <p class="texte-secondaire">À définir.</p>
+    </section>
+
+    <section class="liste-pages">
+      <h2>Propriété intellectuelle</h2>
+      <p class="texte-secondaire">À définir.</p>
+    </section>
+  </main>
+
+  <!-- Pied de page : liens vers les deux pages légales, sur chaque page. -->
+  <footer class="pied-de-page">
+    <ul role="list">
+      <li><a class="bouton-texte" href="mentions-legales.html" aria-current="page">Mentions légales</a></li>
+      <li><a class="bouton-texte" href="confidentialite.html">Politique de confidentialité</a></li>
+    </ul>
+  </footer>
+</body>
+</html>

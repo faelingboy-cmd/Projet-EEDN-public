@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rapport du relevé – Outil du commercial</title>
+
+  <link rel="stylesheet" href="../css/reset.css">
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/composants.css">
+
+  <script src="../js/app.js" defer></script>
+  <script src="../js/vendor/cdn.min.js" defer></script>
+</head>
+<!-- C4 Rapport du relevé et fenêtre C8, PC. Fiches : C4-rapport-du-releve.md et C8-releve-controle.md.
+     Maquettes : docs/05-design/C4-rapport-du-releve.pdf et C8-releve-controle.pdf.
+     États : ?etat=toutes-les-lignes | en-cours | traites | aucun-ecart | controle | hors-connexion |
+     confirmation | apres-confirmation | dernier-releve. Retour de C5 : ecart et filtre. -->
+<body class="gabarit-pc" x-data="rapportReleve"
+      @offline.window="connexionChangee()" @online.window="connexionChangee()"
+      @pageshow.window="restaurerDepuisHistorique($event)">
+
+  <header class="bandeau entete-pc">
+    <div class="entete-pc-haut">
+      <p class="entete-pc-nom">Outil du commercial</p>
+      <div class="entete-pc-outils">
+        <a class="bouton-icone" href="r1-reglages.html" aria-label="Réglages"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg></a>
+        <button type="button" class="bouton-icone interrupteur-theme"
+                aria-label="Thème sombre : désactivé"
+                :aria-label="$store.theme.sombre ? 'Thème sombre : activé' : 'Thème sombre : désactivé'"
+                @click="$store.theme.basculer()">
+          <svg x-show="!$store.theme.sombre" class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+          <svg x-show="$store.theme.sombre" x-cloak class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav class="menu-principal" aria-label="Menu principal">
+      <ul>
+        <li><a class="lien-menu" href="d1-recapitulatif-du-soir.html">Récapitulatif du soir</a></li>
+        <li><a class="lien-menu" href="c1-commissions-du-mois.html" :href="lienCommissions(mois, horsConnexionForce)" aria-current="page">Commissions</a></li>
+        <li><a class="lien-menu" href="c7-liste-des-ecarts.html">Écarts</a></li>
+        <li><a class="lien-menu" href="c9-historique-des-releves.html">Historique des relevés</a></li>
+        <li><a class="lien-menu" href="c10-regles-de-commission.html">Règles de commission</a></li>
+        <li><a class="lien-menu" href="g1-garages.html">Garages</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="gabarit-pc-contenu">
+    <div id="c4-hors-connexion" role="status">
+      <template x-if="horsConnexion">
+        <div class="message message-ecran">
+          <!-- @license lucide-static v1.89.0 - ISC --><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M4.929 4.929 19.07 19.071"/></svg>
+          <p>Hors connexion : les écarts restent lisibles, mais ne peuvent pas être traités. Réessayez quand la connexion revient.</p>
+        </div>
+      </template>
+    </div>
+
+    <div id="c8-fin" role="status">
+      <template x-if="messageFin">
+        <div class="message message-ecran rapport-fin">
+          <!-- @license lucide-static v1.89.0 - ISC --><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+          <p x-text="messageFin"></p>
+          <a class="bouton-texte" href="c9-historique-des-releves.html">Voir l'historique des relevés</a>
+        </div>
+      </template>
+    </div>
+
+    <div class="titre-page titre-page-releve">
+      <div>
+        <h1 class="titre-ecran" tabindex="-1" x-ref="titre">Rapport du relevé</h1>
+        <p class="libelle" x-text="'Rapport · ' + nomFournisseur + ' · ' + libelleMois">Rapport · Fournisseur 1 · [mois]</p>
+      </div>
+      <template x-if="controle">
+        <p class="libelle rapport-avec-icone">Relevé : Contrôlé <!-- @license lucide-static v1.89.0 - ISC --><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></p>
+      </template>
+    </div>
+
+    <div class="titre-page rapport-commandes">
+      <ul class="rapport-compteurs">
+        <template x-for="type in types" :key="type">
+          <li x-text="type + ' : ' + (sansEcarts ? '0' : '[n]')"></li>
+        </template>
+      </ul>
+      <div class="rapport-filtre" role="radiogroup" aria-labelledby="c4-filtre">
+        <p id="c4-filtre" class="libelle">Afficher :</p>
+        <label class="choix-radio">
+          <input type="radio" name="filtre-rapport" value="toutes" x-model="filtre" @change="annoncerFiltre()">
+          <span class="choix-radio-libelle">toutes les lignes</span>
+        </label>
+        <label class="choix-radio">
+          <input type="radio" name="filtre-rapport" value="ecarts" x-model="filtre" @change="annoncerFiltre()">
+          <span class="choix-radio-libelle">écarts seulement</span>
+        </label>
+      </div>
+    </div>
+    <p id="c4-annonce-filtre" class="texte-masque" role="status" x-text="annonceFiltre"></p>
+
+    <div role="status">
+      <template x-if="messageAucunEcart">
+        <div class="message message-ecran">
+          <!-- @license lucide-static v1.89.0 - ISC --><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          <p x-text="messageAucunEcart"></p>
+        </div>
+      </template>
+    </div>
+
+    <div class="tableau-cadre rapport-tableau-cadre" :tabindex="filtre === 'toutes' ? 0 : null"
+         :role="filtre === 'toutes' ? 'region' : null" :aria-labelledby="filtre === 'toutes' ? 'c4-legende' : null">
+      <table class="tableau tableau-releve tableau-rapport">
+        <caption class="texte-masque" id="c4-legende">Lignes du rapport du relevé</caption>
+        <thead>
+          <tr>
+            <th scope="col">Commande</th>
+            <th scope="col" class="tableau-montant">Montant (relevé)</th>
+            <th scope="col" class="tableau-montant">Commission attendue</th>
+            <th scope="col" class="tableau-montant">Commission versée</th>
+            <th scope="col">Résultat</th>
+            <th scope="col" x-show="!sansEcarts"><span class="texte-masque">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <template x-for="ligne in lignesAffichees" :key="ligne.id">
+            <tr>
+              <td>Commande <span class="texte-reference" x-text="numeroCommande(ligne.id)"></span></td>
+              <td class="tableau-montant">
+                <template x-if="ligne.sansMontant">
+                  <span><span aria-hidden="true">—</span><span class="texte-masque">non présent</span></span>
+                </template>
+                <span class="texte-reference" x-show="!ligne.sansMontant">[montant] €</span>
+              </td>
+              <td class="tableau-montant">
+                <template x-if="ligne.sansAttendue">
+                  <span><span aria-hidden="true">—</span><span class="texte-masque">non présent</span></span>
+                </template>
+                <span class="texte-reference" x-show="!ligne.sansAttendue">[commission] €</span>
+              </td>
+              <td class="tableau-montant">
+                <template x-if="ligne.sansMontant">
+                  <span><span aria-hidden="true">—</span><span class="texte-masque">non présent</span></span>
+                </template>
+                <span class="texte-reference" x-show="!ligne.sansMontant">[commission] €</span>
+              </td>
+              <td>
+                <template x-if="ligne.type">
+                  <span class="rapport-avec-icone rapport-ecart">
+                    <!-- @license lucide-static v1.89.0 - ISC --><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+                    <span x-text="ligne.type + ' · ' + ligne.statut"></span>
+                  </span>
+                </template>
+                <template x-if="!ligne.type">
+                  <span class="rapport-avec-icone">Conforme <!-- @license lucide-static v1.89.0 - ISC --><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+                </template>
+              </td>
+              <td class="rapport-cellule-action" x-show="!sansEcarts">
+                <template x-if="ligne.type">
+                  <a class="bouton-texte" href="c5-detail-d-un-ecart.html" :href="lienEcart(ligne.id)"
+                     :id="'c4-ecart-' + ligne.id" :aria-label="'Voir l’écart de la commande ' + numeroCommande(ligne.id)"
+                     @click="retenirRetour(ligne.id)">Voir</a>
+                </template>
+              </td>
+            </tr>
+          </template>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="groupe-actions groupe-actions-pc actions-releve rapport-actions">
+      <template x-if="controle">
+        <p class="groupe-actions-raison libelle rapport-avec-icone">Relevé contrôlé <!-- @license lucide-static v1.89.0 - ISC --><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> le [date]</p>
+      </template>
+      <p class="groupe-actions-raison libelle" x-show="!controle" x-text="compteurAVerifier"></p>
+      <p id="c4-raison-controle" class="texte-secondaire" x-show="!controle && !horsConnexion && ecartsAVerifier"
+         x-text="raisonControle"></p>
+      <button class="bouton-principal" type="button" disabled x-ref="marquer" x-show="!controle"
+              :disabled="!controlePossible"
+              :aria-describedby="horsConnexion ? 'c4-hors-connexion' : ecartsAVerifier ? 'c4-raison-controle' : null"
+              @click="ouvrirConfirmation()">Marquer le relevé comme contrôlé</button>
+    </div>
+  </main>
+
+  <dialog class="dialogue dialogue-pc" x-ref="confirmation" aria-labelledby="c8-titre"
+          aria-describedby="c8-rappel c8-consequence" @close="rendreFocusConfirmation()">
+    <div class="dialogue-contenu">
+      <h2 class="dialogue-titre" id="c8-titre">Marquer le relevé comme contrôlé ?</h2>
+      <p class="rapport-rappel" id="c8-rappel" x-text="rappelConfirmation"></p>
+      <p id="c8-consequence">C'est la fin du contrôle de ce relevé. Il sera classé dans l'historique et restera consultable ; ses écarts réclamés pourront encore être marqués « Réglé ».</p>
+      <div role="alert">
+        <template x-if="erreurConfirmation">
+          <p class="message message-champ message-alerte"><!-- @license lucide-static v1.89.0 - ISC --><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span x-text="erreurConfirmation"></span></p>
+        </template>
+      </div>
+      <div class="groupe-actions groupe-actions-pc">
+        <button class="bouton-secondaire" type="button" x-ref="annuler" autofocus @click="$refs.confirmation.close()">Annuler</button>
+        <button class="bouton-principal" type="button" @click="confirmerControle()">Marquer comme contrôlé</button>
+      </div>
+    </div>
+  </dialog>
+  <!-- Pied de page : liens vers les deux pages légales, sur chaque page. -->
+  <footer class="pied-de-page">
+    <ul role="list">
+      <li><a class="bouton-texte" href="mentions-legales.html" target="_blank" rel="noopener">Mentions légales (nouvel onglet)</a></li>
+      <li><a class="bouton-texte" href="confidentialite.html" target="_blank" rel="noopener">Politique de confidentialité (nouvel onglet)</a></li>
+    </ul>
+  </footer>
+</body>
+</html>

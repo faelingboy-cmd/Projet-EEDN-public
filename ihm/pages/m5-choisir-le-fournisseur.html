@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Choisir le fournisseur – Outil du commercial</title>
+
+  <link rel="stylesheet" href="../css/reset.css">
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/composants.css">
+
+  <script src="../js/app.js" defer></script>
+  <script src="../js/vendor/cdn.min.js" defer></script>
+</head>
+<!-- M5 Choisir le fournisseur, téléphone. Fiche : .claude/skills/design-system/ecrans/M5-choisir-le-fournisseur.md ;
+     maquette : docs/05-design/M5-choisir-le-fournisseur.pdf. Gabarit : Téléphone · étape de saisie.
+     S'ouvre depuis M4 (« Réf. 0002 » : cas A ; référence inconnue : cas B). Ouverte seule : cas A,
+     ou ?cas=b pour le cas B ; ?etat=hors-connexion (voir js/app.js). -->
+<body class="gabarit-telephone" x-data="choixFournisseur('m4-ajouter-les-lignes.html')">
+
+  <header class="bandeau entete-mobile">
+    <a class="bouton-icone bouton-retour" aria-label="Retour" href="m4-ajouter-les-lignes.html"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></a>
+    <h1 class="entete-mobile-titre">Choisir le fournisseur</h1>
+    <button type="button" class="bouton-icone interrupteur-theme"
+            aria-label="Thème sombre : désactivé"
+            :aria-label="$store.theme.sombre ? 'Thème sombre : activé' : 'Thème sombre : désactivé'"
+            @click="$store.theme.basculer()">
+      <svg x-show="!$store.theme.sombre" class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      <svg x-show="$store.theme.sombre" x-cloak class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+    </button>
+  </header>
+
+  <main class="gabarit-contenu">
+    <!-- Encart « Hors connexion » : zone toujours présente, pour être annoncée quand le réseau tombe. -->
+    <div role="status">
+      <template x-if="horsConnexion">
+        <div class="message message-ecran"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M4.929 4.929 19.07 19.071"/></svg><p>Hors connexion : vos commandes et demandes sont enregistrées sur le téléphone.</p></div>
+      </template>
+    </div>
+
+    <!-- Message selon le cas ; le focus y est placé à l'ouverture (fiche M5). -->
+    <div class="message message-ecran" tabindex="-1" x-ref="message"
+         :class="casB ? 'message-alerte' : ''" :role="casB ? 'alert' : 'status'">
+      <svg x-show="!casB" class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+      <svg x-show="casB" x-cloak class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+      <p x-show="!casB">La référence <span class="texte-reference" x-text="ligne.reference">Réf. 0000</span> existe chez plusieurs fournisseurs.</p>
+      <p x-show="casB" x-cloak class="message-champ">Référence inconnue : <span class="texte-reference" x-text="ligne.reference">Réf. 0000</span>. Choisissez le fournisseur.</p>
+    </div>
+
+    <form class="formulaire" id="m5-formulaire" @submit.prevent="choisir()">
+      <fieldset class="groupe-radios">
+        <legend class="libelle">Fournisseur pour cette ligne</legend>
+        <div class="groupe-radios-liste">
+          <template x-for="fournisseur in choixPossibles" :key="fournisseur">
+            <label class="choix-radio"><input type="radio" name="m5-fournisseur" :value="fournisseur" x-model="choix"><span class="choix-radio-texte"><span class="choix-radio-libelle" x-text="fournisseur"></span><template x-if="!casB"><span class="choix-radio-detail">réf. fournisseur [réf.]</span></template></span></label>
+          </template>
+        </div>
+      </fieldset>
+    </form>
+  </main>
+
+  <div class="gabarit-bas">
+    <p class="texte-secondaire" id="m5-raison-choisir" x-show="!choix">Choisissez un fournisseur pour continuer.</p>
+    <button class="bouton-principal" type="submit" form="m5-formulaire" :disabled="!choix"
+            :aria-describedby="!choix ? 'm5-raison-choisir' : null">Choisir ce fournisseur</button>
+  </div>
+
+  <!-- Pied de page : liens vers les deux pages légales, sur chaque page. -->
+  <footer class="pied-de-page">
+    <ul role="list">
+      <li><a class="bouton-texte" href="mentions-legales.html" target="_blank" rel="noopener">Mentions légales (nouvel onglet)</a></li>
+      <li><a class="bouton-texte" href="confidentialite.html" target="_blank" rel="noopener">Politique de confidentialité (nouvel onglet)</a></li>
+    </ul>
+  </footer>
+</body>
+</html>

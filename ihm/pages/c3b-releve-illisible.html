@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Relevé illisible ou incomplet – Outil du commercial</title>
+
+  <link rel="stylesheet" href="../css/reset.css">
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/composants.css">
+
+  <script src="../js/app.js" defer></script>
+  <script src="../js/vendor/cdn.min.js" defer></script>
+</head>
+<!-- C3b Relevé illisible ou incomplet, PC. Fiche : .claude/skills/projet-eedn-code/ecrans/C3b-releve-illisible.md.
+     Maquette : docs/05-design/C3b-releve-illisible.pdf. Gabarit : PC · page de travail.
+     États : ?etat=illisible | incomplet | colonnes-introuvables | lecture-incorrecte | hors-connexion. -->
+<body class="gabarit-pc" x-data="releveIllisible"
+      @offline.window="mettreAJourConnexion()" @online.window="mettreAJourConnexion()">
+
+  <header class="bandeau entete-pc">
+    <div class="entete-pc-haut">
+      <p class="entete-pc-nom">Outil du commercial</p>
+      <div class="entete-pc-outils">
+        <a class="bouton-icone" href="r1-reglages.html" aria-label="Réglages"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg></a>
+        <button type="button" class="bouton-icone interrupteur-theme"
+                aria-label="Thème sombre : désactivé"
+                :aria-label="$store.theme.sombre ? 'Thème sombre : activé' : 'Thème sombre : désactivé'"
+                @click="$store.theme.basculer()">
+          <svg x-show="!$store.theme.sombre" class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+          <svg x-show="$store.theme.sombre" x-cloak class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav class="menu-principal" aria-label="Menu principal">
+      <ul>
+        <li><a class="lien-menu" href="d1-recapitulatif-du-soir.html">Récapitulatif du soir</a></li>
+        <li><a class="lien-menu" href="c1-commissions-du-mois.html" aria-current="page">Commissions</a></li>
+        <li><a class="lien-menu" href="c7-liste-des-ecarts.html">Écarts</a></li>
+        <li><a class="lien-menu" href="c9-historique-des-releves.html">Historique des relevés</a></li>
+        <li><a class="lien-menu" href="c10-regles-de-commission.html">Règles de commission</a></li>
+        <li><a class="lien-menu" href="g1-garages.html">Garages</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="gabarit-pc-contenu">
+    <div id="c3b-hors-connexion" role="status">
+      <template x-if="horsConnexion">
+        <div class="message message-ecran">
+          <!-- @license lucide-static v1.89.0 - ISC -->
+          <svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M4.929 4.929 19.07 19.071"/></svg>
+          <p>Hors connexion : « Contrôlé hors de l'outil » ne peut pas être enregistré. Réessayez quand la connexion revient.</p>
+        </div>
+      </template>
+    </div>
+
+    <div class="titre-page">
+      <div>
+        <h1 class="titre-ecran" x-text="lectureIncorrecte ? 'Lecture incorrecte' : 'Relevé illisible'">Relevé illisible</h1>
+        <p class="libelle" x-text="rappelReleve">Relevé · Fournisseur 3 · [mois]</p>
+      </div>
+    </div>
+
+    <div class="bloc-erreur bloc-erreur-releve" role="alert" x-ref="erreur" tabindex="-1">
+      <p class="bloc-erreur-titre"><!-- @license lucide-static v1.89.0 - ISC --><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span x-text="messageErreur"></span></p>
+      <p x-show="messageErreur" x-cloak><strong>Cause :</strong> <span x-text="cause"></span></p>
+      <p x-show="messageErreur" x-cloak>Aucune ligne n'a été enregistrée. Vérifiez que vous avez déposé le bon relevé, complet, au format PDF.</p>
+    </div>
+
+    <div class="groupe-actions groupe-actions-pc actions-releve">
+      <div class="groupe-actions-raison">
+        <p class="texte-secondaire" id="c3b-aide">Pas de relevé lisible ? Contrôlez ce relevé vous-même, puis indiquez-le :</p>
+        <template x-if="releveControle">
+          <p class="texte-secondaire" id="c3b-deja-controle"
+             x-text="'Le relevé de ' + nomFournisseur + ' pour ' + libelleMois + ' est déjà contrôlé : il ne peut pas être remplacé.'"></p>
+        </template>
+        <button class="bouton-texte" type="button" x-ref="marquer" :disabled="horsConnexion || releveControle"
+                :aria-describedby="horsConnexion ? 'c3b-hors-connexion' : releveControle ? 'c3b-deja-controle' : 'c3b-aide'"
+                @click="ouvrirConfirmation()">Contrôlé hors de l'outil</button>
+      </div>
+      <a class="bouton-secondaire" href="c1-commissions-du-mois.html" :href="lienRetourCommissions">Annuler</a>
+      <template x-if="!horsConnexion">
+        <a class="bouton-principal" href="c2-ajouter-un-releve.html"
+           :href="lienReleve('c2-ajouter-un-releve.html')">Déposer un autre fichier</a>
+      </template>
+      <template x-if="horsConnexion">
+        <button class="bouton-principal" type="button" disabled aria-describedby="c3b-hors-connexion">Déposer un autre fichier</button>
+      </template>
+    </div>
+  </main>
+
+  <dialog class="dialogue dialogue-pc" x-ref="confirmation" aria-labelledby="c3b-confirmation-titre"
+          aria-describedby="c3b-confirmation-rappel c3b-confirmation-suite" @close="rendreFocusMarquage()">
+    <div class="dialogue-contenu">
+      <h2 class="dialogue-titre" id="c3b-confirmation-titre"
+          x-text="'Marquer le relevé de ' + libelleMois + ' comme contrôlé hors de l’outil ?'"></h2>
+      <p id="c3b-confirmation-rappel"
+         x-text="'Aucune ligne de ce relevé ne sera enregistrée : l’outil ne pourra pas trouver d’écart pour ' + nomFournisseur + ' en ' + libelleMois + '.'"></p>
+      <p id="c3b-confirmation-suite">Vous pourrez encore ajouter le relevé plus tard depuis « Commissions ».</p>
+      <div role="alert" id="c3b-erreur-marquage">
+        <template x-if="erreurMarquage">
+          <p class="message message-champ message-alerte"><!-- @license lucide-static v1.89.0 - ISC --><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span x-text="erreurMarquage"></span></p>
+        </template>
+      </div>
+      <div role="status" id="c3b-confirmation-hors-connexion">
+        <template x-if="horsConnexion">
+          <p class="message message-champ"><!-- @license lucide-static v1.89.0 - ISC --><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M4.929 4.929 19.07 19.071"/></svg><span>Hors connexion : « Contrôlé hors de l'outil » ne peut pas être enregistré. Réessayez quand la connexion revient.</span></p>
+        </template>
+      </div>
+      <div class="groupe-actions groupe-actions-pc">
+        <button class="bouton-secondaire" type="button" autofocus x-ref="annulerConfirmation" @click="$refs.confirmation.close()">Annuler</button>
+        <button class="bouton-principal" type="button" :disabled="horsConnexion"
+                :aria-describedby="horsConnexion ? 'c3b-confirmation-hors-connexion' : null"
+                @click="confirmerMarquage()">Marquer comme contrôlé</button>
+      </div>
+    </div>
+  </dialog>
+  <!-- Pied de page : liens vers les deux pages légales, sur chaque page. -->
+  <footer class="pied-de-page">
+    <ul role="list">
+      <li><a class="bouton-texte" href="mentions-legales.html" target="_blank" rel="noopener">Mentions légales (nouvel onglet)</a></li>
+      <li><a class="bouton-texte" href="confidentialite.html" target="_blank" rel="noopener">Politique de confidentialité (nouvel onglet)</a></li>
+    </ul>
+  </footer>
+</body>
+</html>

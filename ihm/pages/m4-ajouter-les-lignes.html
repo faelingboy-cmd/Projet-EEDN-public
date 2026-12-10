@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nouvelle commande · Lignes – Outil du commercial</title>
+
+  <link rel="stylesheet" href="../css/reset.css">
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/composants.css">
+
+  <script src="../js/app.js" defer></script>
+  <script src="../js/vendor/cdn.min.js" defer></script>
+</head>
+<!-- M4 Ajouter les lignes, téléphone. Fiche : .claude/skills/design-system/ecrans/M4-ajouter-les-lignes.md ;
+     maquette : docs/05-design/M4-ajouter-les-lignes.pdf. Gabarit : Téléphone · étape de saisie.
+     Catalogue fictif (voir js/app.js) : « Réf. 0001 » → Fournisseur 1 proposé ; « Réf. 0002 » → M5 (deux fournisseurs) ;
+     autre référence → M5 (référence inconnue). Autre état par l'adresse : ?etat=hors-connexion. -->
+<body class="gabarit-telephone" x-data="lignesCommande('m5-choisir-le-fournisseur.html', 'm6-resume-de-la-commande.html')">
+
+  <header class="bandeau entete-mobile">
+    <a class="bouton-icone bouton-retour" aria-label="Retour" href="m3-choisir-le-garage.html"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></a>
+    <h1 class="entete-mobile-titre">Nouvelle commande · Lignes</h1>
+    <button type="button" class="bouton-icone interrupteur-theme"
+            aria-label="Thème sombre : désactivé"
+            :aria-label="$store.theme.sombre ? 'Thème sombre : activé' : 'Thème sombre : désactivé'"
+            @click="$store.theme.basculer()">
+      <svg x-show="!$store.theme.sombre" class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      <svg x-show="$store.theme.sombre" x-cloak class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+    </button>
+  </header>
+  <p class="texte-etape entete-mobile-etape">Étape 2 sur 3 · Lignes</p>
+
+  <main class="gabarit-contenu">
+    <!-- Encart « Hors connexion » : zone toujours présente, pour être annoncée quand le réseau tombe. -->
+    <div role="status">
+      <template x-if="horsConnexion">
+        <div class="message message-ecran"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M4.929 4.929 19.07 19.071"/></svg><p>Hors connexion : vos commandes et demandes sont enregistrées sur le téléphone.</p></div>
+      </template>
+    </div>
+
+    <!-- Garage enregistré en M3b (fiche M3b) : message annoncé ; place en haut à valider (pas de planche). -->
+    <div role="status">
+      <template x-if="messageGarage">
+        <div class="message message-ecran message-succes"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><p x-text="messageGarage"></p></div>
+      </template>
+    </div>
+
+    <form class="formulaire" novalidate @submit.prevent="ajouter()">
+      <div class="rappel-garage">
+        <p class="rappel-garage-nom" x-text="garage">Garage A</p>
+        <a class="bouton-texte" href="m3-choisir-le-garage.html?depuis=m4" :aria-label="'Changer de garage (' + garage + ')'">Changer</a>
+      </div>
+
+      <div class="champ-formulaire">
+        <label class="libelle" for="m4-reference">Référence</label>
+        <div class="champ-cadre">
+          <input class="champ texte-reference" id="m4-reference" type="text" autocomplete="off" x-ref="reference" x-model="reference"
+                 :aria-invalid="erreurReference ? 'true' : null" aria-describedby="m4-reference-message">
+          <svg x-show="erreurReference" x-cloak class="icone champ-icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+        </div>
+        <div id="m4-reference-message">
+          <div role="alert">
+            <template x-if="erreurReference">
+              <p class="message message-champ message-alerte"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span>Référence : remplissez ce champ.</span></p>
+            </template>
+          </div>
+          <!-- Fournisseur proposé : la référence n'existe que chez un seul fournisseur (Déc. 1). -->
+          <div role="status">
+            <template x-if="fournisseurPropose && !erreurReference">
+              <p class="message message-champ message-succes"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>Fournisseur proposé : <span x-text="fournisseurPropose"></span></span></p>
+            </template>
+          </div>
+        </div>
+      </div>
+
+      <div class="champ-formulaire">
+        <label class="libelle" for="m4-quantite">Quantité</label>
+        <div class="selecteur-quantite">
+          <button class="bouton-secondaire" type="button" aria-label="Diminuer la quantité" @click="changerQuantite(-1)">−</button>
+          <div class="champ-cadre">
+            <input class="champ" id="m4-quantite" type="text" inputmode="numeric" autocomplete="off" x-ref="quantite" x-model="quantite"
+                   :aria-invalid="erreurQuantite ? 'true' : null" aria-describedby="m4-quantite-message">
+            <svg x-show="erreurQuantite" x-cloak class="icone champ-icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+          </div>
+          <button class="bouton-secondaire" type="button" aria-label="Augmenter la quantité" @click="changerQuantite(1)">+</button>
+        </div>
+        <p class="texte-masque" aria-live="polite" x-text="annonceQuantite"></p>
+        <div id="m4-quantite-message" role="alert">
+          <template x-if="erreurQuantite">
+            <p class="message message-champ message-alerte"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span>Quantité : indiquez au moins 1.</span></p>
+          </template>
+        </div>
+      </div>
+
+      <div class="champ-formulaire">
+        <button class="bouton-secondaire" type="submit"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>Ajouter la ligne</button>
+        <!-- Ligne ajoutée (décision du 03/12) : message visible sous le bouton, annoncé ; focus sur Référence. -->
+        <div role="status">
+          <template x-if="messageLigne">
+            <p class="message message-champ message-succes"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>Ligne ajoutée : <span class="texte-reference" x-text="messageLigne.replace('Ligne ajoutée : ', '')"></span></span></p>
+          </template>
+        </div>
+      </div>
+    </form>
+
+    <!-- Lignes de la commande : lecture seule ; modifier ou supprimer se fait en M6 (décision du 03/12). -->
+    <section class="liste-lignes" aria-labelledby="m4-titre-lignes">
+      <h2 class="titre-section" id="m4-titre-lignes">Lignes de la commande</h2>
+      <ul class="carte-liste" x-show="lignes.length > 0" x-cloak>
+        <template x-for="(ligne, i) in lignes" :key="i">
+          <li class="ligne-commande"><span class="ligne-commande-texte"><span><span class="texte-reference" x-text="texteLigne(ligne)"></span> <span class="ligne-commande-fournisseur" x-text="'· ' + ligne.fournisseur"></span></span></span></li>
+        </template>
+      </ul>
+      <p class="texte-secondaire" x-show="lignes.length === 0">Aucune ligne pour l’instant. Saisissez une référence puis touchez “Ajouter la ligne”.</p>
+    </section>
+  </main>
+
+  <div class="gabarit-bas">
+    <p class="texte-secondaire" id="m4-raison-terminer" x-show="lignes.length === 0">Ajoutez au moins une ligne pour terminer.</p>
+    <button class="bouton-principal" type="button" @click="terminer()" :disabled="lignes.length === 0"
+            :aria-describedby="lignes.length === 0 ? 'm4-raison-terminer' : null">Terminer la commande</button>
+  </div>
+
+  <!-- Pied de page : liens vers les deux pages légales, sur chaque page. -->
+  <footer class="pied-de-page">
+    <ul role="list">
+      <li><a class="bouton-texte" href="mentions-legales.html" target="_blank" rel="noopener">Mentions légales (nouvel onglet)</a></li>
+      <li><a class="bouton-texte" href="confidentialite.html" target="_blank" rel="noopener">Politique de confidentialité (nouvel onglet)</a></li>
+    </ul>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,2495 @@
+/* =========================================================================
+   composants.css : les composants de l'interface
+   Même découpage que .claude/skills/design-system/composants.md.
+   Toutes les valeurs viennent de tokens.css.
+   ========================================================================= */
+
+
+/* ----- Atomes ----- */
+/* Les plus petits éléments : bouton principal, champ texte, étiquette, icône… */
+
+/* Icône (composants.md : appui visuel, jamais seule ; décorative, le texte porte le sens)
+   SVG de assets/icons/ copié dans la page, avec class="icone" aria-hidden="true" focusable="false".
+   Le dessin utilise currentColor : l'icône prend la couleur du texte qui l'entoure.
+   Taille : pas de token dans le style guide ; taille d'origine du fichier (24px), à valider. */
+.icone {
+  flex-shrink: 0;
+}
+
+/* Titre (composants.md : titre d'écran, de bloc, de section ou de fenêtre)
+   Le niveau de titre (h1, h2, h3…) suit la structure de la page ; la classe donne l'apparence.
+   - .titre-ecran : titre d'écran et titre de fenêtre de dialogue (texte-titre, style-guide.md section 6)
+   - .titre-section : titre de section ou de bloc, par exemple le nom d'un fournisseur (texte-section) */
+.titre-ecran {
+  font: var(--texte-titre);
+}
+
+.titre-section {
+  font: var(--texte-section);
+}
+
+/* Texte d'étape (composants.md ; fiches M3, M4, M6, N3, N4)
+   <p class="texte-etape">Étape 2 sur 2 · Demande</p>, sous l'en-tête mobile.
+   Texte secondaire en couleur-texte-2, comme dans la maquette N4 (7,1:1 sur surface, 6,3:1 sur fond).
+   Écrit en toutes lettres : pas d'abréviation (« Étape », pas « Ét. »). */
+.texte-etape {
+  margin: 0;
+  font: var(--texte-petit);
+  color: var(--couleur-texte-2);
+}
+
+/* Texte important (maquette M6b : « C'est la dernière ligne : la commande sera vide. ») :
+   texte-libelle (gras) en couleur-texte, sans couleur d'alerte. */
+.texte-important {
+  margin: 0;
+  font: var(--texte-libelle);
+}
+
+/* Texte secondaire (maquettes M3, M4) : phrase d'aide ou raison écrite d'un bouton inactif,
+   en texte-courant et couleur-texte-2 (6,3:1 sur le fond).
+   Exemples : « Aucune ligne pour l'instant… », « Ajoutez au moins une ligne pour terminer. » */
+.texte-secondaire {
+  margin: 0;
+  font: var(--texte-courant);
+  color: var(--couleur-texte-2);
+}
+
+/* Barre d'avancement (composants.md ; fiche et maquette D1 ; décision du 07/12)
+   <progress class="barre-avancement" value="…" max="…" aria-labelledby="(id du texte)">.
+   Toujours doublée du texte « Lignes saisies : [n] sur [n] » : la barre seule n'est
+   jamais la seule information. Absente quand il n'y a rien à saisir.
+   Rail couleur-surface bordé de couleur-texte, partie remplie en couleur-texte (pas de jaune).
+   Hauteur de 16px relevée à l'œil sur la maquette D1, à valider ; la largeur
+   dépend de la page (organisme). */
+.barre-avancement {
+  appearance: none;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: calc(var(--espacement-base) * 4);             /* 16px */
+  background-color: var(--couleur-surface);
+  border: var(--bordure-forte) solid var(--couleur-texte);
+  border-radius: var(--rayon);
+  overflow: hidden;
+  color: var(--couleur-texte);                          /* partie remplie (Firefox ancien) */
+}
+
+.barre-avancement::-webkit-progress-bar {
+  background-color: var(--couleur-surface);
+}
+
+.barre-avancement::-webkit-progress-value {
+  background-color: var(--couleur-texte);
+}
+
+.barre-avancement::-moz-progress-bar {
+  background-color: var(--couleur-texte);
+}
+
+/* Libellé (composants.md ; style-guide.md : libellé visible au-dessus de chaque champ)
+   Toujours un vrai <label for="…"> relié à son champ.
+   « (obligatoire) », « (facultatif) » et l'unité sont écrits dans le libellé, sans astérisque (M3b).
+   L'espace entre le libellé et le champ viendra avec la molécule « Champ de formulaire ». */
+.libelle {
+  display: block;
+  font: var(--texte-libelle);
+  color: var(--couleur-texte);
+}
+
+/* Champ texte (style-guide.md, section 6 « Champ » ; composants.md)
+   <input class="champ"> avec le type qui ouvre le bon clavier (text, tel, email, inputmode="numeric").
+   Fond surface, bordure forte couleur-texte. Focus : règle de base.css.
+   Le texte d'exemple (placeholder) ne remplace jamais le libellé.
+   Erreur : aria-invalid="true" ; bordure-erreur en couleur-erreur et icône ⚠ dans le champ.
+   L'icône demande un cadre : <div class="champ-cadre"><input …><svg class="icone champ-icone"></div>.
+   Marge intérieure de 16px (espacement-base × 4) : choisie, à comparer à la maquette. */
+.champ {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--zone-tactile-min);                  /* 48px */
+  padding-block: 0;
+  padding-inline: calc(var(--espacement-base) * 4);     /* 16px */
+  font: var(--texte-courant);
+  color: var(--couleur-texte);
+  background-color: var(--couleur-surface);
+  border: var(--bordure-forte) solid var(--couleur-texte);
+  border-radius: var(--rayon);
+}
+
+.champ::placeholder {
+  color: var(--couleur-texte-2);
+  opacity: 1;
+}
+
+.champ[aria-invalid="true"] {
+  border: var(--bordure-erreur) solid var(--couleur-erreur);
+  padding-inline-end: calc(var(--espacement-base) * 10); /* 40px : place pour l'icône ⚠ */
+}
+
+.champ-cadre {
+  position: relative;
+  width: 100%;
+}
+
+.champ-icone {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: calc(var(--espacement-base) * 3);   /* 12px */
+  transform: translateY(-50%);
+  color: var(--couleur-erreur);
+  pointer-events: none;
+}
+
+/* Zone de texte (composants.md ; fiches N4 et T4 : « Note (facultatif) »)
+   Même apparence que le champ : <textarea class="champ zone-texte" rows="2">.
+   Deux lignes visibles comme dans la maquette N4 (attribut rows="2", dans le HTML).
+   Marc peut l'agrandir vers le bas. Le micro du clavier du téléphone marche
+   tout seul : l'outil n'a rien à faire pour la dictée. */
+.zone-texte {
+  padding-block: calc(var(--espacement-base) * 2);      /* 8px */
+  resize: vertical;
+}
+
+/* Champ code (composants.md ; fiche M1 : « Code d'accès »)
+   Même apparence que le champ : <input class="champ champ-code" type="password" inputmode="numeric">.
+   type="password" : un point par chiffre, jamais le code en clair (checklist RGPD, question 6).
+   Points centrés comme dans la maquette M1 ; espace de 8px entre les points : à valider.
+   Le clavier du téléphone face au pavé de l'outil : à régler avec le panneau de déverrouillage. */
+.champ-code {
+  text-align: center;
+  letter-spacing: calc(var(--espacement-base) * 2);    /* 8px */
+}
+
+/* Liste déroulante (composants.md ; fiche et maquette C2 : « Fournisseur », « Mois du relevé »)
+   Même apparence que le champ, avec une flèche vers le bas à droite :
+   <div class="champ-cadre"><select class="champ liste-deroulante">…</select>
+   <svg class="icone liste-deroulante-icone">(chevron-droite)</svg></div>.
+   La flèche est l'icône chevron-droite tournée d'un quart de tour : pas de fichier en plus.
+   La liste ouverte est celle du téléphone ou du navigateur (« ouverte à définir »). */
+.liste-deroulante {
+  appearance: none;
+  padding-inline-end: calc(var(--espacement-base) * 12); /* 48px : place de la flèche */
+  cursor: pointer;
+}
+
+.liste-deroulante-icone {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: calc(var(--espacement-base) * 3);   /* 12px */
+  transform: translateY(-50%) rotate(90deg);
+  color: var(--couleur-texte);
+  pointer-events: none;
+}
+
+/* Bouton radio (style-guide.md, section 6, proposition du 04/12 ; exemples M5, T3)
+   Toute la ligne est tactile : <label class="choix-radio"><input type="radio" …>
+   <span class="choix-radio-texte"><span class="choix-radio-libelle">…</span>
+   <span class="choix-radio-detail">…</span></span></label>.
+   Cercle de 24px (espacement-base × 6) en bordure-forte couleur-texte ; coché : point plein
+   couleur-texte et libellé en texte-libelle. Aucun choix coché au départ (pas de présélection).
+   Focus : contour couleur-focus autour de toute la ligne (le contour quitte le cercle pour la ligne).
+   La carte bordée et les séparateurs viendront avec la molécule « Groupe de boutons radio ».
+   Taille du point plein (12px) : choisie, à valider. */
+.choix-radio {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--espacement-base) * 4);                /* 16px */
+  min-height: var(--zone-tactile-min);                  /* 48px */
+  padding-block: calc(var(--espacement-base) * 2);      /* 8px */
+  padding-inline: calc(var(--espacement-base) * 4);     /* 16px */
+  box-sizing: border-box;
+  font: var(--texte-courant);
+  color: var(--couleur-texte);
+  border-radius: var(--rayon);
+  cursor: pointer;
+}
+
+.choix-radio input[type="radio"] {
+  appearance: none;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  width: calc(var(--espacement-base) * 6);              /* 24px */
+  height: calc(var(--espacement-base) * 6);             /* 24px */
+  margin: 0;
+  background-color: var(--couleur-surface);
+  border: var(--bordure-forte) solid var(--couleur-texte);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+/* Coché : anneau de surface de 4px puis point plein couleur-texte (24 − 2×2 − 2×4 = 12px) */
+.choix-radio input[type="radio"]:checked {
+  background-color: var(--couleur-texte);
+  box-shadow: inset 0 0 0 var(--espacement-base) var(--couleur-surface);
+}
+
+.choix-radio input[type="radio"]:focus-visible {
+  outline: none;
+}
+
+.choix-radio:has(input:focus-visible) {
+  outline: var(--focus-epaisseur) var(--focus-style) var(--couleur-focus);
+  outline-offset: var(--focus-decalage);
+}
+
+.choix-radio-texte {
+  display: flex;
+  flex-direction: column;
+}
+
+.choix-radio:has(input:checked) .choix-radio-libelle {
+  font: var(--texte-libelle);
+}
+
+.choix-radio-detail {
+  font: var(--texte-reference);
+  color: var(--couleur-texte-2);
+}
+
+/* Étiquette (style-guide.md, section 6 ; décision du 08/12)
+   Deux étiquettes seulement, sans icône : « Urgent » (fond jaune) et « À compléter »
+   (bordure en pointillés). Les statuts s'écrivent en texte, pas en étiquette.
+   Le mot est écrit normalement dans le HTML (« Urgent ») et affiché en capitales
+   par le CSS : les lecteurs d'écran le lisent comme un mot, pas lettre par lettre.
+   Non interactive : pas de focus.
+   Marges intérieures 4 px / 8 px : relevées à l'œil sur la maquette T1, à valider. */
+.etiquette {
+  display: inline-flex;
+  align-items: center;
+  padding-block: var(--espacement-base);                /* 4px */
+  padding-inline: calc(var(--espacement-base) * 2);     /* 8px */
+  font: var(--texte-libelle);
+  text-transform: uppercase;
+  color: var(--couleur-texte);
+  background-color: var(--couleur-surface);
+  border: var(--bordure-forte) solid var(--couleur-texte);
+  border-radius: var(--rayon);
+  white-space: nowrap;
+}
+
+.etiquette-urgente {
+  color: var(--couleur-texte-sur-principale);
+  background-color: var(--couleur-principale);
+  border-color: var(--couleur-texte-sur-principale);
+}
+
+.etiquette-a-completer {
+  border-style: dashed;
+}
+
+/* Case à cocher (composants.md ; fiche et maquette D2, PC)
+   <label class="case-a-cocher"><input type="checkbox" aria-labelledby="…"></label>
+   Le cadre de 48 × 48 px se clique en entier, la case fait 24px comme le bouton radio.
+   Dans le tableau, la ligne (garage et référence) sert de nom à la case (aria-labelledby).
+   Cochée : case pleine en couleur-texte, coche (tracé de l'icône coche.svg) en couleur-surface.
+   Rayon des angles : token rayon (6px), à valider sur la maquette. */
+.case-a-cocher {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--zone-tactile-min);                   /* 48px */
+  min-height: var(--zone-tactile-min);                  /* 48px */
+  cursor: pointer;
+}
+
+.case-a-cocher input[type="checkbox"] {
+  appearance: none;
+  display: grid;
+  place-content: center;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  width: calc(var(--espacement-base) * 6);              /* 24px */
+  height: calc(var(--espacement-base) * 6);             /* 24px */
+  margin: 0;
+  background-color: var(--couleur-surface);
+  border: var(--bordure-forte) solid var(--couleur-texte);
+  border-radius: var(--rayon);
+  cursor: pointer;
+}
+
+.case-a-cocher input[type="checkbox"]::before {
+  content: "";
+  width: calc(var(--espacement-base) * 4);              /* 16px */
+  height: calc(var(--espacement-base) * 4);             /* 16px */
+  background-color: var(--couleur-surface);
+  /* Le tracé de assets/icons/coche.svg, écrit ici : le navigateur refuse un masque chargé
+     depuis un fichier quand la page est ouverte sans serveur (file://). */
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / contain no-repeat;
+  visibility: hidden;
+}
+
+.case-a-cocher input[type="checkbox"]:checked {
+  background-color: var(--couleur-texte);
+}
+
+.case-a-cocher input[type="checkbox"]:checked::before {
+  visibility: visible;
+}
+
+/* Interrupteur (composants.md ; fiches et maquette N4, T4 : « Demande urgente »)
+   Toute la ligne bordée se touche :
+   <label class="interrupteur"><span class="interrupteur-libelle">Demande urgente</span>
+   <span class="interrupteur-etat" aria-hidden="true">Non</span>
+   <input type="checkbox" role="switch"></label>.
+   L'état écrit (« Oui » / « Non ») est caché aux lecteurs d'écran : le rôle « switch »
+   annonce déjà « activé » ou « désactivé ».
+   Non : rail en couleur-surface, rond en couleur-texte à gauche.
+   Oui : rail plein en couleur-texte, rond en couleur-surface à droite (pas de jaune).
+   Rail de 48 × 24px et rond de 16px : relevés à l'œil sur la maquette N4, à valider. */
+.interrupteur {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--espacement-base) * 4);                /* 16px */
+  min-height: var(--zone-tactile-min);                  /* 48px */
+  padding-block: calc(var(--espacement-base) * 2);      /* 8px */
+  padding-inline: calc(var(--espacement-base) * 4);     /* 16px */
+  box-sizing: border-box;
+  color: var(--couleur-texte);
+  background-color: var(--couleur-surface);
+  border: var(--bordure-forte) solid var(--couleur-texte);
+  border-radius: var(--rayon);
+  cursor: pointer;
+}
+
+.interrupteur-libelle {
+  flex-grow: 1;
+  font: var(--texte-libelle);
+}
+
+.interrupteur-etat {
+  font: var(--texte-libelle);
+}
+
+.interrupteur input[type="checkbox"] {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  width: calc(var(--espacement-base) * 12);             /* 48px */
+  height: calc(var(--espacement-base) * 6);             /* 24px */
+  margin: 0;
+  padding-inline: calc(var(--espacement-base) / 2);     /* 2px */
+  background-color: var(--couleur-surface);
+  border: var(--bordure-forte) solid var(--couleur-texte);
+  border-radius: calc(var(--espacement-base) * 3);      /* 12px : bouts arrondis */
+  cursor: pointer;
+}
+
+.interrupteur input[type="checkbox"]::before {
+  content: "";
+  width: calc(var(--espacement-base) * 4);              /* 16px */
+  height: calc(var(--espacement-base) * 4);             /* 16px */
+  background-color: var(--couleur-texte);
+  border-radius: 50%;
+}
+
+.interrupteur input[type="checkbox"]:checked {
+  justify-content: flex-end;
+  background-color: var(--couleur-texte);
+}
+
+.interrupteur input[type="checkbox"]:checked::before {
+  background-color: var(--couleur-surface);
+}
+
+/* Le contour de focus entoure toute la ligne, comme pour le bouton radio. */
+.interrupteur input[type="checkbox"]:focus-visible {
+  outline: none;
+}
+
+.interrupteur:has(input:focus-visible) {
+  outline: var(--focus-epaisseur) var(--focus-style) var(--couleur-focus);
+  outline-offset: var(--focus-decalage);
+}
+
+/* Bouton principal (style-guide.md, section 6)
+   À utiliser sur un vrai <button>. Le libellé dit ce qui va se passer.
+   Focus : règle :focus-visible de base.css (couleur-focus, focus-epaisseur, focus-decalage).
+   Survol : à définir dans le style guide (PC uniquement), donc aucune règle :hover ici.
+   Désactivé ou en cours : attribut disabled, avec une phrase écrite à côté qui dit pourquoi. */
+.bouton-principal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--zone-tactile-min);                  /* 48px */
+  min-width: var(--zone-tactile-min);                   /* 48px */
+  padding-block: calc(var(--espacement-base) * 2);      /* 8px */
+  padding-inline: calc(var(--espacement-base) * 4);     /* 16px */
+  gap: calc(var(--espacement-base) * 2);                /* 8px entre l'icône et le libellé */
+  font: var(--texte-section);
+  color: var(--couleur-texte-sur-principale);
+  background-color: var(--couleur-principale);
+  border: var(--bordure-forte) solid var(--couleur-texte-sur-principale);
+  border-radius: var(--rayon);
+  cursor: pointer;
+}
+
+/* Bouton secondaire (style-guide.md, section 6)
+   Même forme que le bouton principal, sur fond surface avec une bordure couleur-texte.
+   Texte : texte-section en couleur-texte (le style guide ne précise pas le texte ; repris
+   du bouton principal et de la maquette C2, bouton « Annuler »).
+   Focus, survol, désactivé : mêmes règles que le bouton principal. */
+.bouton-secondaire {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--zone-tactile-min);                  /* 48px */
+  min-width: var(--zone-tactile-min);                   /* 48px */
+  padding-block: calc(var(--espacement-base) * 2);      /* 8px */
+  padding-inline: calc(var(--espacement-base) * 4);     /* 16px */
+  gap: calc(var(--espacement-base) * 2);                /* 8px entre l'icône et le libellé */
+  font: var(--texte-section);
+  color: var(--couleur-texte);
+  background-color: var(--couleur-surface);
+  border: var(--bordure-forte) solid var(--couleur-texte);
+  border-radius: var(--rayon);
+  cursor: pointer;
+}
+
+/* Bouton de suppression (style-guide.md, section 6 ; décision du 04/12)
+   À ajouter à côté de .bouton-secondaire : <button class="bouton-secondaire bouton-suppression">.
+   Bordure et texte en couleur-erreur ; jamais en couleur-principale.
+   Toujours dans une fenêtre de confirmation, où « Annuler » reçoit le focus à l'ouverture.
+   Icône corbeille (assets/icons/corbeille.svg) avant le libellé, en couleur-erreur comme le texte.
+   États prévus : normal et focus (composants.md) ; pas d'état désactivé ni « en cours ». */
+.bouton-suppression {
+  color: var(--couleur-erreur);
+  border-color: var(--couleur-erreur);
+}
+
+/* Bouton-icône (style-guide.md, section 6 ; composants.md)
+   Icône seule en couleur-texte, sans bordure ni fond, dans une zone de 48 × 48px.
+   Nom accessible complet obligatoire (aria-label), par exemple « Modifier la ligne Réf. 0000 ».
+   Deux boutons-icônes côte à côte : au moins 8px entre eux (à régler sur le groupe qui les contient).
+   Focus : contour couleur-focus autour de la zone de 48px (règle de base.css).
+   « Page active » (trait jaune dessous) et version sur le bandeau sombre : avec l'en-tête PC. */
+.bouton-icone {
+  flex-shrink: 0;                                       /* garde ses 48px dans une ligne étroite */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--zone-tactile-min);                       /* 48px */
+  height: var(--zone-tactile-min);                      /* 48px */
+  padding: 0;
+  color: var(--couleur-texte);
+  background: none;
+  border: none;
+  border-radius: var(--rayon);
+  cursor: pointer;
+}
+
+/* Bouton retour (style-guide.md, section 6 ; décision du 04/12)
+   À ajouter à côté de .bouton-icone : <button class="bouton-icone bouton-retour" aria-label="Retour">.
+   Flèche ← (assets/icons/fleche-gauche.svg) dans le bandeau, en haut à gauche.
+   Nom accessible « Retour » sur tous les écrans ; même effet que le bouton retour du téléphone.
+   Posé sur couleur-bandeau : icône en couleur-texte-inverse, focus en couleur-focus-inverse. */
+/* Interrupteur de thème (style-guide.md, section 6 ; composants.md)
+   À ajouter à côté de .bouton-icone : <button class="bouton-icone interrupteur-theme">.
+   Dans le bandeau, en haut à droite. Icône lune (thème clair actif) ou soleil (thème sombre actif).
+   Nom accessible avec l'état écrit : « Thème sombre : désactivé » / « Thème sombre : activé ».
+   Fonctionnement : Alpine.store("theme") dans js/app.js ; choix mémorisé sur l'appareil.
+   Mêmes couleurs que le bouton retour (posé sur couleur-bandeau). */
+
+.bouton-retour,
+.interrupteur-theme {
+  color: var(--couleur-texte-inverse);
+}
+
+.bouton-retour:focus-visible,
+.interrupteur-theme:focus-visible {
+  outline-color: var(--couleur-focus-inverse);
+}
+
+/* Interrupteur de thème posé sur le fond, sans bandeau (M1 téléphone, décision du 08/12) :
+   <button class="bouton-icone interrupteur-theme interrupteur-theme-sur-fond">.
+   Icône en couleur-texte, focus couleur-focus. Le cercle autour de l'icône (maquette M1) : à valider. */
+.interrupteur-theme-sur-fond {
+  color: var(--couleur-texte);
+}
+
+.interrupteur-theme-sur-fond:focus-visible {
+  outline-color: var(--couleur-focus);
+}
+
+/* Bouton texte (style-guide.md, section 6 ; décision du 08/12)
+   Action discrète : « Changer », « Retour à l'accueil », « Voir »…
+   Texte texte-section souligné en couleur-texte, sans fond ni bordure.
+   Le texte garde sa taille ; la zone à toucher fait au moins 48px de haut.
+   Focus : règle de base.css. Désactivé : couleur-desactive, avec la raison écrite à côté. */
+.bouton-texte {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--espacement-base) * 2);                /* 8px entre l'icône et le libellé */
+  min-height: var(--zone-tactile-min);                  /* 48px */
+  min-width: var(--zone-tactile-min);                   /* 48px */
+  padding-block: 0;
+  padding-inline: calc(var(--espacement-base) * 2);     /* 8px : le contour de focus ne touche pas le texte */
+  font: var(--texte-section);
+  color: var(--couleur-texte);
+  text-decoration: underline;
+  background: none;
+  border: none;
+  border-radius: var(--rayon);
+  cursor: pointer;
+}
+
+.bouton-texte:is(:disabled, [aria-disabled="true"]) {
+  color: var(--couleur-desactive);
+  cursor: not-allowed;
+}
+
+/* Touche de pavé (style-guide.md, section 6 ; décision du 08/12)
+   Même apparence que le bouton secondaire : <button class="bouton-secondaire">1</button>.
+   Aucune règle propre : la disposition en 3 colonnes et l'espace entre les touches
+   viendront avec l'organisme « Panneau de déverrouillage » (M1).
+   Appuyée : à définir. Inactive (trop d'essais) : attribut disabled, raison dans le message d'écran. */
+
+/* Lien externe (composants.md ; fiches et maquettes D2, C9)
+   Un vrai lien <a href="…" target="_blank" rel="noopener">, avec l'apparence d'un
+   bouton déjà fait :
+   - C9 : comme le bouton texte → <a class="bouton-texte lien-externe">Ouvrir le PDF (nouvel onglet)</a> ;
+   - D2 : comme le bouton secondaire, avec la flèche ↗ (icône lien-externe.svg) →
+     <a class="bouton-secondaire lien-externe">Ouvrir le site de Fournisseur 1 (nouvel onglet) <svg …></a>.
+   « (nouvel onglet) » est toujours écrit dans le libellé : la flèche seule ne suffit pas. */
+.bouton-secondaire.lien-externe {
+  text-decoration: none;
+}
+
+/* Lien de menu (composants.md ; fiche D1 : menu principal PC, sur le bandeau)
+   <a class="lien-menu" href="…">Commissions</a> ; page active : aria-current="page".
+   Posé sur couleur-bandeau : texte couleur-texte-inverse, focus couleur-focus-inverse.
+   Page active : en gras (texte-libelle) et trait jaune dessous (couleur-principale,
+   11,7:1 sur le bandeau ; le jaune ne sert de trait que sur fond foncé).
+   Trait de 4px (espacement-base), comme celui de l'onglet actif (T1) : à valider.
+   Non souligné : dans le menu, on reconnaît un lien à sa place. */
+.lien-menu {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--zone-tactile-min);                  /* 48px */
+  padding-inline: calc(var(--espacement-base) * 2);     /* 8px */
+  box-sizing: border-box;
+  font: var(--texte-courant);
+  color: var(--couleur-texte-inverse);
+  text-decoration: none;
+  border-block-end: var(--espacement-base) solid transparent; /* 4px, réservé : la ligne ne bouge pas */
+  border-block-start: var(--espacement-base) solid transparent;
+}
+
+.lien-menu[aria-current="page"] {
+  font: var(--texte-libelle);
+  border-block-end-color: var(--couleur-principale);
+}
+
+.lien-menu:focus-visible {
+  outline-color: var(--couleur-focus-inverse);
+}
+
+/* Désactivé (bouton principal et bouton secondaire) */
+.bouton-principal:disabled,
+.bouton-secondaire:disabled {
+  color: var(--couleur-desactive);
+  background-color: var(--couleur-surface);
+  border-color: var(--couleur-bordure);
+  cursor: not-allowed;
+}
+
+
+/* ----- Molécules ----- */
+/* Plusieurs atomes assemblés : champ de formulaire, message, ligne de commande… */
+
+/* Message (composants.md ; style-guide.md, section 6 ; maquettes M4, M5)
+   Icône + texte, toujours écrits ; jamais la couleur seule.
+   Deux formes :
+   - message d'écran, encadré en haut du contenu (M5) :
+     <div class="message message-ecran [message-alerte|message-succes]" role="status|alert">
+   - message de champ, ligne simple sous le champ ou le bouton (M4) :
+     <p class="message message-champ message-succes|message-alerte" role="status|alert">
+   Annonce aux lecteurs d'écran : role="status" pour ℹ, ✓ et ⊘ ; role="alert" pour ⚠.
+   La zone annoncée doit exister dans la page avant que le texte y apparaisse.
+   Couleurs : ℹ et ⊘ en couleur-texte ; ⚠ en couleur-erreur ; ✓ en couleur-succes
+   (message d'écran de succès en vert : décision du 08/12).
+   Marge intérieure de l'encadré 12px : relevée à l'œil sur la maquette M5, à valider. */
+.message {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(var(--espacement-base) * 2);                /* 8px entre l'icône et le texte */
+  margin: 0;
+  font: var(--texte-courant);
+  color: var(--couleur-texte);
+  overflow-wrap: anywhere;                              /* un mot très long passe à la ligne au lieu de sortir du cadre */
+}
+
+/* Le texte d'un message est souvent un <p> : sans marge, il reste aligné sur l'icône. */
+.message p {
+  margin: 0;
+}
+
+.message-ecran {
+  padding: calc(var(--espacement-base) * 3);            /* 12px */
+  background-color: var(--couleur-surface);
+  border: var(--bordure-forte) solid currentColor;
+  border-radius: var(--rayon);
+}
+
+/* Message de champ : toujours en gras (style-guide.md, couleur-succes). */
+.message-champ {
+  font: var(--texte-libelle);
+}
+
+.message-alerte {
+  color: var(--couleur-erreur);
+}
+
+.message-succes {
+  color: var(--couleur-succes);
+}
+
+/* Mention d'information sous un formulaire (maquette M3b : « Ces informations servent uniquement à Marc… ») :
+   ℹ + texte en couleur-texte-2, sans encadré. Aspect relevé sur la maquette, absent du style guide : à valider.
+   <div class="message message-discret"><svg …>(info)</svg><p>…</p></div> */
+.message-discret {
+  color: var(--couleur-texte-2);
+}
+
+/* Message d'écran avec une action (M3b, planche 5 : « Un garage porte déjà ce nom » + « Choisir ce garage ») :
+   le texte, puis le bouton secondaire en pleine largeur dessous, 12px entre les deux (comme le groupe d'actions). */
+.bloc-doublon {
+  flex-direction: column;
+  align-items: stretch;
+  gap: calc(var(--espacement-base) * 3);                /* 12px */
+}
+
+/* Champ de formulaire (composants.md ; fiches M3b, M4, N4)
+   Libellé au-dessus + champ (texte, zone de texte, liste déroulante ou code)
+   + message de champ dessous si besoin :
+   <div class="champ-formulaire">
+     <label class="libelle" for="x">Nom du garage (obligatoire)</label>
+     <input class="champ" id="x" aria-describedby="x-message" [aria-invalid="true"]>
+     <div id="x-message" role="alert">
+       <p class="message message-champ message-alerte">(icône) Nom du garage : remplissez ce champ.</p>
+     </div>
+   </div>
+   La zone du message (role="alert") reste toujours dans la page, vide quand tout va bien :
+   c'est ce qui permet au lecteur d'écran d'annoncer le message quand il apparaît.
+   « obligatoire » ou « facultatif » est écrit dans le libellé, jamais un astérisque (M3b).
+   En erreur : message « [Nom du champ] : [ce qu'il faut faire]. », focus sur le champ.
+   Espace de 8px entre les éléments : relevé à l'œil sur la maquette N4, à valider.
+   Message d'aide (sans erreur) : aspect non défini dans le style guide, à définir. */
+.champ-formulaire {
+  display: flex;
+  flex-direction: column;
+}
+
+.champ-formulaire .libelle {
+  margin-block-end: calc(var(--espacement-base) * 2);   /* 8px */
+}
+
+.champ-formulaire .message {
+  margin-block-start: calc(var(--espacement-base) * 2); /* 8px, seulement quand le message est là */
+}
+
+/* Champ de recherche (composants.md ; fiche et maquette M3, N3)
+   Un champ de formulaire avec la loupe à gauche dans le champ :
+   <div class="champ-formulaire">
+     <label class="libelle" for="x">Rechercher un garage</label>
+     <div class="champ-cadre">
+       <input class="champ champ-recherche" id="x" type="search" placeholder="Tapez le nom du garage">
+       <svg class="icone champ-recherche-icone">(recherche)</svg>
+     </div>
+   </div>
+   La liste se filtre pendant la frappe (organisme « Liste de garages »).
+   Aucun résultat : « Aucun garage ne correspond à « [texte] ». », dans une zone role="status".
+   La petite croix d'effacement du navigateur est retirée : trop petite pour le doigt
+   (moins de 48px) ; un bouton « Effacer » plus grand reste à décider si besoin. */
+.champ-recherche {
+  padding-inline-start: calc(var(--espacement-base) * 12); /* 48px : place de la loupe */
+}
+
+.champ-recherche::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+.champ-recherche-icone {
+  position: absolute;
+  top: 50%;
+  inset-inline-start: calc(var(--espacement-base) * 3); /* 12px */
+  transform: translateY(-50%);
+  color: var(--couleur-texte);
+  pointer-events: none;
+}
+
+/* Groupe de boutons radio (composants.md ; style-guide.md, section 6 ; fiches M5, T3)
+   Intitulé + boutons radio dans une carte bordée, lignes séparées :
+   <fieldset class="groupe-radios">
+     <legend class="libelle">Fournisseur pour cette ligne</legend>
+     <div class="groupe-radios-liste">
+       <label class="choix-radio">…</label>
+       <label class="choix-radio">…</label>
+     </div>
+   </fieldset>
+   Aucun choix coché au départ (M5, T3). Le lecteur d'écran lit l'intitulé avec chaque choix.
+   Carte : fond couleur-surface, bordure-forte couleur-texte ; séparateurs bordure-fine
+   couleur-bordure (maquette M5). Le contour de focus est tracé à l'intérieur de la carte.
+   T3 demande des lignes de 52px ; ici, au moins zone-tactile-min (48px) : à trancher. */
+.groupe-radios {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  border: none;
+}
+
+.groupe-radios legend {
+  padding: 0;
+  margin-block-end: calc(var(--espacement-base) * 2);   /* 8px */
+}
+
+.groupe-radios-liste {
+  background-color: var(--couleur-surface);
+  border: var(--bordure-forte) solid var(--couleur-texte);
+  border-radius: var(--rayon);
+}
+
+.groupe-radios-liste .choix-radio + .choix-radio {
+  border-block-start: var(--bordure-fine) solid var(--couleur-bordure);
+}
+
+.groupe-radios-liste .choix-radio:has(input:focus-visible) {
+  outline-offset: calc(var(--focus-epaisseur) * -1);    /* dedans, pour ne pas couvrir la bordure de la carte */
+}
+
+/* Sélecteur de quantité (composants.md ; fiches et maquettes M4, N4, D3)
+   Libellé + bouton « − » + champ + bouton « + », sur une ligne :
+   <div class="champ-formulaire">
+     <label class="libelle" for="q">Quantité</label>
+     <div class="selecteur-quantite">
+       <button class="bouton-secondaire" aria-label="Diminuer la quantité">−</button>
+       <div class="champ-cadre"><input class="champ" id="q" inputmode="numeric"></div>
+       <button class="bouton-secondaire" aria-label="Augmenter la quantité">+</button>
+     </div>
+     <p class="texte-masque" aria-live="polite">Quantité : 2</p>   (annonce après « + » / « − »)
+   </div>
+   Saisie directe possible ; chiffres au centre en texte-reference (M4).
+   M4 et D3 : à 0, erreur « Quantité : indiquez au moins 1. ».
+   N4 et T4 (facultatif) : vide au départ ; « + » sur vide met 1 ; « − » sur 1 revient à vide.
+   Valeur de départ en M4 et minimum de « − » : à définir. */
+.selecteur-quantite {
+  display: flex;
+  gap: calc(var(--espacement-base) * 2);                /* 8px */
+}
+
+.selecteur-quantite .champ-cadre {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Champ de référence (fiche D3 : chasse fixe, texte-reference). */
+.champ-reference {
+  font: var(--texte-reference);
+}
+
+/* Version compacte (fenêtre PC, maquette D3) : champ de deux zones tactiles de large (96px), relevé à l’œil, à valider. */
+.selecteur-quantite-compact .champ-cadre {
+  flex: 0 0 calc(var(--zone-tactile-min) * 2);
+}
+
+.selecteur-quantite .champ {
+  text-align: center;
+  font: var(--texte-reference);
+}
+
+
+
+/* Interrupteur libellé (composants.md ; N4, T4)
+   L'atome « Interrupteur » contient déjà le libellé et l'état écrit : aucune règle en plus. */
+
+/* Carte en liste (style des maquettes M2, M5, M6, T2)
+   Une carte bordée dont les lignes sont séparées par un trait fin. Sert aux lignes de
+   compteur, aux paires libellé / valeur, aux lignes de garage, de commande et de demande.
+   <ul class="carte-liste"><li>…</li><li>…</li></ul> (ou <dl>, <div>). */
+.carte-liste {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background-color: var(--couleur-surface);
+  border: var(--bordure-forte) solid var(--couleur-texte);
+  border-radius: var(--rayon);
+}
+
+.carte-liste > * + * {
+  border-block-start: var(--bordure-fine) solid var(--couleur-bordure);
+}
+
+/* Ligne de compteur (composants.md ; maquette M2, C4)
+   Libellé à gauche, valeur écrite à droite en gras : « Fournisseur 1 … [n] lignes à saisir ».
+   <li class="ligne-compteur"><span>Fournisseur 1</span><span class="ligne-compteur-valeur">[n] lignes à saisir</span></li>
+   Le compteur est écrit en texte, jamais une pastille seule (M2, annotation 6). */
+.ligne-compteur {
+  display: flex;
+  flex-wrap: wrap;                                      /* écran très étroit : le compteur passe dessous, entier */
+  justify-content: space-between;
+  align-items: center;
+  gap: 0 calc(var(--espacement-base) * 4);              /* 16px */
+  min-height: var(--zone-tactile-min);                  /* 48px, comme les autres lignes */
+  padding-block: calc(var(--espacement-base) * 2);      /* 8px */
+  padding-inline: calc(var(--espacement-base) * 4);     /* 16px */
+  box-sizing: border-box;
+}
+
+.ligne-compteur-valeur {
+  margin-inline-start: auto;
+  font: var(--texte-libelle);
+  text-align: end;
+}
+
+/* Paire libellé / valeur (composants.md ; maquette T2, C5)
+   <dl class="carte-liste"><div class="paire"><dt>Référence</dt><dd>Réf. 0000</dd></div>…</dl>
+   Libellé en couleur-texte-2 à gauche, valeur à droite ; lus ensemble (dt + dd).
+   Valeur absente écrite en mots (« Non renseignée », « — » lu « non précisée »…).
+   Colonne des libellés : 96px (espacement-base × 24), relevée à l'œil sur T2, à valider. */
+.paire {
+  display: grid;
+  grid-template-columns: calc(var(--espacement-base) * 24) 1fr;
+  gap: calc(var(--espacement-base) * 4);                /* 16px */
+  padding-block: calc(var(--espacement-base) * 3);      /* 12px */
+  padding-inline: calc(var(--espacement-base) * 4);     /* 16px */
+}
+
+.paire dt {
+  color: var(--couleur-texte-2);
+}
+
+.paire dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Texte de référence (Réf. 0000, quantités) en chasse fixe, dans n'importe quelle molécule. */
+.texte-reference {
+  font: var(--texte-reference);
+  overflow-wrap: anywhere;                              /* passe à la ligne seulement quand la place manque */
+}
+
+/* Dans un tableau, la référence reste entière : c'est le cadre qui défile. */
+.tableau .texte-reference {
+  white-space: nowrap;
+}
+
+/* État de synchronisation (composants.md ; M2, M7, N5, D1, D4)
+   <p class="etat-synchro" role="status">Dernière synchronisation : [date] [heure]</p>
+   Texte secondaire ; role="status" pour annoncer le passage à « … synchronisée » (M7). */
+.etat-synchro {
+  margin: 0;
+  font: var(--texte-petit);
+  color: var(--couleur-texte-2);
+}
+
+/* Avancement écrit (composants.md ; D1, D4) : texte + barre d'avancement.
+   <div class="avancement-ecrit"><p id="t">Lignes saisies : [n] sur [n]</p>
+   <progress class="barre-avancement" aria-labelledby="t" …></progress></div> */
+.avancement-ecrit {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--espacement-base) * 2);                /* 8px */
+}
+
+.avancement-ecrit p {
+  margin: 0;
+  font: var(--texte-libelle);                           /* « Lignes saisies : … » en gras, maquette D1 */
+}
+
+/* D1 : avancement et « Rien à saisir ce soir. » sur la moitié gauche environ.
+   600px (espacement-base × 150) relevés à l’œil sur la maquette D1, à valider. */
+.recap-soir-largeur {
+  max-width: calc(var(--espacement-base) * 150);
+}
+
+/* Rappel du garage (composants.md ; maquettes M4, M6, N4)
+   Carte bordée : nom du garage en gras à gauche, bouton texte « Changer » à droite.
+   Variante M6 : « Garage A · [date] », sans « Changer ». */
+.rappel-garage {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: calc(var(--espacement-base) * 2);                /* 8px */
+  min-height: var(--zone-tactile-min);
+  padding-inline-start: calc(var(--espacement-base) * 4); /* 16px */
+  padding-inline-end: calc(var(--espacement-base) * 2);   /* 8px : la zone du bouton texte a déjà sa marge */
+  box-sizing: border-box;
+  background-color: var(--couleur-surface);
+  border: var(--bordure-forte) solid var(--couleur-texte);
+  border-radius: var(--rayon);
+}
+
+/* « Changer » garde sa place, même à côté d'un nom très long. */
+.rappel-garage > .bouton-texte {
+  flex-shrink: 0;
+}
+
+.rappel-garage-nom {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font: var(--texte-libelle);
+}
+
+/* Ligne cliquable (base des lignes de garage et de demande)
+   Toute la ligne est un seul lien ou bouton, avec « › » à droite (M3, T1). */
+.ligne-cliquable {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--espacement-base) * 4);                /* 16px */
+  width: 100%;
+  min-height: var(--zone-tactile-min);                  /* 48px */
+  padding-block: calc(var(--espacement-base) * 2);      /* 8px */
+  padding-inline: calc(var(--espacement-base) * 4);     /* 16px */
+  box-sizing: border-box;
+  font: var(--texte-courant);
+  color: var(--couleur-texte);
+  text-align: start;
+  text-decoration: none;
+  background: none;
+  border: none;
+  border-radius: var(--rayon);
+  cursor: pointer;
+}
+
+.ligne-cliquable:focus-visible {
+  outline-offset: calc(var(--focus-epaisseur) * -1);    /* dedans, comme le bouton radio */
+}
+
+.ligne-cliquable-contenu {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  min-width: 0;
+}
+
+/* Ligne de garage (composants.md ; M3, N3) : nom du garage en gras + « › ».
+   Garage actuel (depuis « Changer ») : « (actuel) » écrit après le nom. */
+.ligne-garage-nom {
+  font: var(--texte-libelle);
+  overflow-wrap: anywhere;
+}
+
+.ligne-garage-actuel {
+  font: var(--texte-courant);
+  color: var(--couleur-texte-2);                         /* maquette M3, planche 5 ; 7,1:1 sur surface */
+}
+
+/* Ligne de demande (composants.md ; maquette T1)
+   Garage en gras + étiquettes ; « Réf. 0000 · qté [n] » ; « Demandée le [date] » ; « › ». */
+.ligne-demande-entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--espacement-base) * 2);                /* 8px */
+}
+
+.ligne-demande-date {
+  color: var(--couleur-texte-2);
+}
+
+/* Ligne de commande (composants.md ; maquettes M4, M6)
+   M4 (lecture seule) : « Réf. 0000 · qté [n] · Fournisseur 1 » sur une ligne.
+   M6 (modifiable) : « Réf. 0000 · qté [n] », fournisseur en dessous, puis ✎ et corbeille. */
+.ligne-commande {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--espacement-base) * 2);                /* 8px */
+  min-height: var(--zone-tactile-min);
+  padding-block: calc(var(--espacement-base) * 2);      /* 8px */
+  padding-inline-start: calc(var(--espacement-base) * 4); /* 16px */
+  padding-inline-end: calc(var(--espacement-base) * 2);   /* 8px : les boutons-icônes ont leur zone */
+  box-sizing: border-box;
+}
+
+.ligne-commande-fournisseur {
+  white-space: nowrap;                                  /* « Fournisseur 1 » ne se coupe pas */
+}
+
+.ligne-commande-texte {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  min-width: 0;
+}
+
+/* Bouton de contact (composants.md ; maquette T2)
+   Bouton secondaire pleine largeur, icône et libellé alignés à gauche :
+   <a class="bouton-secondaire bouton-contact" href="tel:…">(téléphone) Appeler le garage</a>.
+   Sans coordonnée : <button class="bouton-secondaire bouton-contact" disabled>
+   « Appeler · numéro non renseigné » (la raison est dans le libellé). */
+.bouton-contact {
+  justify-content: flex-start;
+  text-align: start;
+  width: 100%;
+  box-sizing: border-box;
+  text-decoration: none;
+}
+
+/* Onglet (composants.md ; T1, T5, C7)
+   <div role="tablist"><button role="tab" aria-selected="true" class="onglet">À traiter ([n])</button>…
+   Actif : gras et trait de 4px en couleur-texte dessous (pas de jaune : contraste insuffisant
+   sur fond clair, fiche T1). Libellés jamais abrégés ; la barre défile si besoin.
+   Flèches gauche / droite pour passer d'un onglet à l'autre (comportement dans la page). */
+.barre-onglets {
+  display: flex;
+  overflow-x: auto;
+  border-block-end: var(--bordure-fine) solid var(--couleur-bordure);
+}
+
+.onglet {
+  flex-shrink: 0;
+  min-height: var(--zone-tactile-min);                  /* 48px */
+  padding-inline: calc(var(--espacement-base) * 3);     /* 12px */
+  font: var(--texte-courant);
+  color: var(--couleur-texte);
+  white-space: nowrap;
+  background: none;
+  border: none;
+  border-block-end: var(--espacement-base) solid transparent; /* 4px, réservé */
+  border-block-start: var(--espacement-base) solid transparent;
+  cursor: pointer;
+}
+
+.onglet[aria-selected="true"] {
+  font: var(--texte-libelle);
+  border-block-end-color: var(--couleur-texte);
+}
+
+.onglet:focus-visible {
+  outline-offset: calc(var(--focus-epaisseur) * -1);    /* dedans, la barre défile */
+}
+
+/* Filtre (composants.md ; C4, C7, C9)
+   Liste déroulante : un champ de formulaire étroit, libellé au-dessus (maquette C9).
+   Boutons radio en ligne (C4) : « Afficher : toutes les lignes · écarts seulement ».
+   Le changement annonce le résultat dans une zone role="status" (C4, décision du 07/12). */
+.filtre {
+  display: inline-flex;
+  flex-direction: column;
+  gap: calc(var(--espacement-base) * 2);                /* 8px */
+}
+
+.filtre-radios {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--espacement-base) * 2);                /* 8px */
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.filtre-radios legend {
+  float: inline-start;                                  /* l'intitulé sur la même ligne que les choix */
+  padding: 0;
+  margin-inline-end: calc(var(--espacement-base) * 2);
+  font: var(--texte-libelle);
+}
+
+/* Navigation de mois (composants.md ; maquette C1)
+   Deux boutons texte : « ← Mois précédent » et « Mois suivant → » ;
+   « Mois suivant » inactif sur le mois le plus récent (la phrase qui l'explique manque dans C1). */
+.navigation-mois {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--espacement-base) * 2);                /* 8px */
+}
+
+/* C1 : dans la maquette, le mois indisponible perd aussi le soulignement. */
+.navigation-mois-commissions .bouton-texte:disabled {
+  text-decoration: none;
+}
+
+/* Zone de dépôt de fichier (composants.md ; fiche et maquette C2, PC)
+   Libellé + zone en pointillés « Glissez le fichier PDF ici », « ou », bouton « Choisir un fichier »
+   (un vrai champ fichier, caché, que le bouton ouvre ; tout se fait au clavier) ; sous la zone :
+   « Fichier choisi : [nom].pdf ». Erreur : bordure couleur-erreur + message. Inactive : grisée.
+   L'icône « fichier » de la maquette manque dans assets/icons : à ajouter si on la garde. */
+.zone-depot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--espacement-base) * 2);                /* 8px */
+  padding: calc(var(--espacement-base) * 6);            /* 24px */
+  text-align: center;
+  background-color: var(--couleur-surface);
+  border: var(--bordure-forte) dashed var(--couleur-texte);
+  border-radius: var(--rayon);
+}
+
+.zone-depot p {
+  margin: 0;
+}
+
+.zone-depot-survol {
+  border-style: solid;
+}
+
+.zone-depot-erreur {
+  border-color: var(--couleur-erreur);
+}
+
+.zone-depot-inactive {
+  color: var(--couleur-desactive);
+  border-color: var(--couleur-bordure);
+}
+
+/* Le bouton « Choisir un fichier » est le libellé du champ fichier caché :
+   le contour de focus du champ est reporté sur lui. */
+.zone-depot label.bouton-secondaire:has(+ input:focus-visible),
+.zone-depot label.bouton-secondaire:has(input:focus-visible) {
+  outline: var(--focus-epaisseur) var(--focus-style) var(--couleur-focus);
+  outline-offset: var(--focus-decalage);
+}
+
+.zone-depot-fichier {
+  margin: 0;
+  font: var(--texte-reference);
+}
+
+/* Groupe d'actions (composants.md ; M2, M7, T2, D3, C2…)
+   Téléphone : boutons empilés, pleine largeur, action principale en haut ou en bas selon la fiche.
+   PC : côte à côte, à droite (variante .groupe-actions-pc, choisie par la page :
+   aucune largeur d'écran n'est définie dans les tokens pour basculer tout seul). */
+.groupe-actions {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--espacement-base) * 3);                /* 12px, relevé sur M2 : à valider */
+}
+
+.groupe-actions > * {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.groupe-actions-pc {
+  flex-direction: row;
+  justify-content: flex-end;
+}
+
+.groupe-actions-pc > * {
+  width: auto;
+}
+
+/* Les boutons gardent leur libellé sur une ligne ; c’est la raison écrite qui passe à la ligne. */
+.groupe-actions-pc > :is(button, a) {
+  flex-shrink: 0;
+}
+
+/* Raison écrite d’un bouton inactif, à gauche des boutons (maquette D3). */
+.groupe-actions-pc > .groupe-actions-raison {
+  align-self: center;
+  margin-inline-end: auto;
+}
+
+/* ----- Organismes ----- */
+/* Blocs complets d'un écran : en-tête mobile, liste des demandes, fenêtre de dialogue… */
+/* Assemblages de molécules qui forment un bloc complet d'écran (composants.md, section Organismes).
+   Valeurs relevées à l'œil sur les maquettes, toutes en multiples d'espacement-base : à valider.
+   Aucun token de largeur d'écran : la version PC est une classe à ajouter (…-pc), comme .groupe-actions-pc. */
+
+/* Bandeau du haut (style-guide.md, section 6) : fond couleur-bandeau, texte couleur-texte-inverse.
+   Sert à l'en-tête mobile et à l'en-tête PC. Les boutons-icônes posés dessus passent en
+   couleur-texte-inverse, focus en couleur-focus-inverse (comme le bouton retour). */
+.bandeau {
+  color: var(--couleur-texte-inverse);
+  background: var(--couleur-bandeau);
+}
+
+.bandeau .bouton-icone {
+  color: var(--couleur-texte-inverse);
+}
+
+.bandeau .bouton-icone:focus-visible {
+  outline-color: var(--couleur-focus-inverse);
+}
+
+/* En-tête mobile (composants.md ; maquettes M3 à M6, N3, N4, T1 à T5)
+   ← « Retour » à gauche, titre au milieu (texte-titre, peut passer sur deux lignes),
+   interrupteur de thème à droite. Le texte d'étape est sous le bandeau, sur le fond.
+   Sans ← (M2, M7) : la colonne de gauche reste vide, le titre ne bouge pas. */
+.entete-mobile {
+  display: grid;
+  grid-template-columns: var(--zone-tactile-min) 1fr var(--zone-tactile-min);
+  align-items: center;
+  gap: calc(var(--espacement-base) * 2);                /* 8px */
+  padding: calc(var(--espacement-base) * 2);            /* 8px */
+}
+
+.entete-mobile-titre {
+  grid-column: 2;
+  margin: 0;
+  font: var(--texte-titre);
+}
+
+.entete-mobile .interrupteur-theme {
+  grid-column: 3;
+}
+
+/* Sans bouton retour (M2, M7) : le titre commence à gauche, comme dans la maquette M2. */
+.entete-mobile-titre:first-child {
+  grid-column: 1 / 3;
+  padding-inline-start: calc(var(--espacement-base) * 2); /* 8px, + 8px du bandeau = 16px */
+}
+
+/* Titre qui reçoit le focus à l'ouverture (M2) : contour clair sur le bandeau foncé. */
+.entete-mobile-titre:focus-visible {
+  outline-color: var(--couleur-focus-inverse);
+}
+
+.entete-mobile-etape {
+  padding-block: calc(var(--espacement-base) * 2);      /* 8px */
+  padding-inline: calc(var(--espacement-base) * 4);     /* 16px */
+}
+
+/* En-tête PC (composants.md ; maquettes D1, D2, C1 à C10, G1, R1)
+   Ligne du haut : « Outil du commercial » à gauche ; engrenage « Réglages » et interrupteur
+   de thème à droite. Ligne du bas : menu principal PC. Le titre de page est dans le contenu.
+   Engrenage sur R1 : aria-current="page" et trait couleur-principale dessous, comme un lien de menu. */
+.entete-pc {
+  padding-inline: calc(var(--espacement-base) * 4);     /* 16px */
+}
+
+.entete-pc-haut {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--espacement-base) * 4);                /* 16px */
+}
+
+.entete-pc-nom {
+  margin: 0;
+  font: var(--texte-section);
+}
+
+.entete-pc-outils {
+  display: flex;
+  gap: calc(var(--espacement-base) * 2);                /* 8px entre deux boutons-icônes */
+}
+
+.entete-pc .bouton-icone[aria-current="page"] {
+  border-block-end: var(--espacement-base) solid var(--couleur-principale);   /* 4px, comme le lien de menu */
+  border-radius: 0;
+}
+
+/* Menu principal PC (composants.md) : 6 liens de menu ; la page active porte aria-current="page". */
+.menu-principal ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--espacement-base) * 4);                /* 16px */
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Encart « Hors connexion » (style-guide.md, section 6)
+   Aucune règle propre : <div class="message message-ecran"> avec l'icône ⊘ (hors-connexion.svg),
+   comme le message d'information. Placé en haut du contenu, seulement sans réseau. */
+
+/* Piles d'organismes : blocs posés les uns sous les autres, 16px entre eux.
+   Liste de garages, formulaires (garage, ligne, demande, réponse, relevé), choix du fournisseur,
+   liste des lignes, fiche demande, comparaison d'écart, bloc de compteurs, panneau de déverrouillage. */
+.panneau-deverrouillage,
+.bloc-compteurs,
+.liste-garages,
+.formulaire,
+.liste-lignes,
+.fiche-demande,
+.comparaison-ecart {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--espacement-base) * 4);                /* 16px */
+}
+
+/* « + Ajouter une ligne » sous la liste (maquette M6) : centré. */
+.liste-lignes > .bouton-texte {
+  align-self: center;
+}
+
+.liste-lignes > :is(h2, h3, h4),
+.comparaison-ecart :is(h2, h3, h4) {
+  margin: 0;
+  font: var(--texte-section);
+}
+
+.formulaire p,
+.fiche-demande p,
+.comparaison-ecart p {
+  margin: 0;
+}
+
+/* Bouton secondaire seul sous une liste (« Voir les demandes », « + Nouveau garage »,
+   « + Ajouter une ligne ») : pleine largeur sur le téléphone. */
+.bloc-compteurs > .bouton-secondaire,
+.liste-garages > .bouton-secondaire {
+  width: 100%;
+}
+
+/* Bloc de compteurs vide (maquette M2, planche 3) : la phrase prend la place des lignes,
+   dans la même carte, en couleur-texte-2.
+   <p class="carte-liste bloc-compteurs-vide">Rien à saisir ce soir.</p> */
+.bloc-compteurs-vide {
+  display: flex;
+  align-items: center;
+  min-height: var(--zone-tactile-min);                  /* 48px, comme une ligne de compteur */
+  padding-block: calc(var(--espacement-base) * 2);      /* 8px */
+  padding-inline: calc(var(--espacement-base) * 4);     /* 16px */
+  box-sizing: border-box;
+  color: var(--couleur-texte-2);
+}
+
+/* Bouton qui mène à un autre écran (M2 : « + Nouvelle commande », « Voir les demandes ») :
+   un vrai lien <a href>, avec l'apparence du bouton ; non souligné, on le reconnaît à sa forme. */
+a.bouton-principal,
+a.bouton-secondaire {
+  text-decoration: none;
+  box-sizing: border-box;
+}
+
+/* Panneau de déverrouillage (composants.md ; maquette M1, P1 sur PC)
+   Nom de l'outil centré, champ code, pavé numérique en 3 colonnes (1 à 9, puis 0 au milieu
+   et « Effacer » à droite), « Code oublié ? » à gauche et « Utiliser l'empreinte » à droite,
+   « Déverrouiller » en pleine largeur. Sur PC : pas de pavé ni d'empreinte. */
+.panneau-deverrouillage-nom {
+  margin: 0;
+  font: var(--texte-titre);
+  text-align: center;
+}
+
+.pave-numerique {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: calc(var(--espacement-base) * 2);                /* 8px entre les touches */
+}
+
+.pave-numerique .pave-numerique-zero {
+  grid-column: 2;
+}
+
+.panneau-deverrouillage-liens {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: calc(var(--espacement-base) * 2);                /* 8px */
+}
+
+.panneau-deverrouillage > .bouton-principal {
+  width: 100%;
+}
+
+/* Invite de l'empreinte (maquette M1, planche 1 ; simulée sur la page statique, décision du 08/12)
+   Encart en bas de l'écran : « Posez votre doigt sur le lecteur », « Invite du téléphone »
+   en couleur-texte-2, bouton texte « Utiliser le code ». Icône d'empreinte : manquante
+   (pas dans assets/icons, à télécharger avec votre accord). */
+.invite-empreinte {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--espacement-base) * 2);                /* 8px */
+  margin-block-start: auto;                              /* en bas de l'écran */
+  padding: calc(var(--espacement-base) * 6);            /* 24px, à valider */
+  text-align: center;
+  background: var(--couleur-surface);
+  border: var(--bordure-forte) solid var(--couleur-texte);
+  border-radius: var(--rayon);
+}
+
+.invite-empreinte p {
+  margin: 0;
+}
+
+.invite-empreinte-detail {
+  color: var(--couleur-texte-2);
+}
+
+/* Carte fournisseur (composants.md ; maquettes D1, C1, C10)
+   Titre du fournisseur (h2 dans les pages), lignes d'état écrites, bouton secondaire en bas de la carte.
+   Les cartes se mettent côte à côte sur PC (.cartes-fournisseurs), dans un ordre fixe.
+   Largeur minimale d'une carte : 240px (espacement-base × 60), à valider. */
+.cartes-fournisseurs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(calc(var(--espacement-base) * 60), 1fr));
+  gap: calc(var(--espacement-base) * 4);                /* 16px */
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.carte-fournisseur {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--espacement-base) * 2);                /* 8px */
+  padding: calc(var(--espacement-base) * 4);            /* 16px */
+  background: var(--couleur-surface);
+  border: var(--bordure-forte) solid var(--couleur-texte);
+  border-radius: var(--rayon);
+}
+
+.carte-fournisseur :is(h2, h3, h4),
+.carte-fournisseur p {
+  margin: 0;
+}
+
+.carte-fournisseur :is(h2, h3, h4) {
+  font: var(--texte-section);
+}
+
+/* « [n] lignes à saisir » : en gras (texte-libelle), maquette D1. */
+.carte-fournisseur-compte {
+  font: var(--texte-libelle);
+}
+
+.carte-fournisseur-detail {
+  color: var(--couleur-texte-2);
+}
+
+/* « Ouvrir » en bas à droite de la carte (maquette D1). */
+.carte-fournisseur > .bouton-secondaire {
+  align-self: flex-end;
+  margin-block-start: auto;
+}
+
+/* Tableau de données (composants.md ; maquettes D2, C3, C4, C7, C9, G1)
+   Un vrai <table> avec <caption> (lu par les lecteurs d'écran) et <th scope="col">.
+   Le cadre défile s'il est trop large ; les en-têtes de colonnes restent visibles (C3).
+   Lignes séparées par bordure-fine. Ligne des totaux (C3, C4) : à ajouter avec ces pages.
+   « — » écrit avec <span aria-hidden="true">—</span><span class="texte-masque">non présent</span>. */
+.tableau-cadre {
+  position: relative;                                   /* les textes masqués restent dans le cadre quand il défile */
+  overflow: auto;
+  background: var(--couleur-surface);
+  border: var(--bordure-forte) solid var(--couleur-texte);
+  border-radius: var(--rayon);
+}
+
+.tableau {
+  width: 100%;
+  border-collapse: collapse;
+  font: var(--texte-courant);
+}
+
+.tableau th,
+.tableau td {
+  padding-block: calc(var(--espacement-base) * 2);      /* 8px : avec un bouton de 48px, ligne de 64px */
+  padding-inline: calc(var(--espacement-base) * 4);     /* 16px */
+  text-align: start;
+  vertical-align: middle;
+  border-block-end: var(--bordure-fine) solid var(--couleur-bordure);
+}
+
+.tableau thead th {
+  position: sticky;
+  inset-block-start: 0;
+  font: var(--texte-libelle);
+  background: var(--couleur-surface);
+  border-block-end: var(--bordure-forte) solid var(--couleur-texte);
+}
+
+.tableau tbody tr:last-child > * {
+  border-block-end: none;
+}
+
+.tableau caption {
+  padding: calc(var(--espacement-base) * 3) calc(var(--espacement-base) * 4);   /* 12px 16px */
+  font: var(--texte-section);
+  text-align: start;
+}
+
+.tableau .case-a-cocher {
+  margin-inline: calc(var(--espacement-base) * -3);     /* la zone de 48px déborde dans la marge de la cellule */
+}
+
+.tableau-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--espacement-base) * 2);                /* 8px */
+}
+
+/* G1 : les coordonnées longues passent à la ligne ; les titres, le téléphone et les actions restent entiers.
+   Quand la place manque, c'est le cadre du tableau qui défile. */
+.tableau-garages :is(tbody th, td:nth-of-type(1), td:nth-of-type(3)) {
+  min-inline-size: calc(var(--espacement-base) * 28);   /* 112px, à valider */
+  overflow-wrap: anywhere;
+}
+
+.tableau-garages thead th,
+.tableau-garages td:nth-of-type(2) {
+  white-space: nowrap;
+}
+
+/* D2 : garage et statut « À saisir » en gras (texte-libelle), maquette D2. */
+.tableau-garage,
+.tableau-statut-a-saisir {
+  font: var(--texte-libelle);
+}
+
+.tableau-ligne-saisie {
+  color: var(--couleur-texte-2);                        /* ligne déjà saisie : « Saisie ✓ » écrit dans la colonne Statut */
+}
+
+/* Barre d'actions (gabarit PC · page de travail ; maquette D2)
+   En bas du contenu : ce qui est sélectionné à gauche (annoncé), les actions à droite.
+   Séparée du contenu par un trait bordure-forte. */
+.barre-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--espacement-base) * 4);                /* 16px */
+  padding-block: calc(var(--espacement-base) * 4);      /* 16px */
+  border-block-start: var(--bordure-forte) solid var(--couleur-texte);
+}
+
+.barre-actions p {
+  margin: 0;
+}
+
+/* « [n] lignes sélectionnées » en gras (texte-libelle), maquette D2. */
+.barre-actions-selection {
+  font: var(--texte-libelle);
+}
+
+.barre-actions-droite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--espacement-base) * 4);                /* 16px */
+}
+
+/* Fenêtre de dialogue (composants.md ; style-guide.md, section 6 ; maquettes M6b, D3, C5b, C6, C8)
+   Un vrai <dialog> ouvert avec showModal() : le navigateur garde le focus dans la fenêtre,
+   ferme avec Échap (et le bouton retour du téléphone) et rend le focus au bouton d'origine.
+   « Annuler » porte l'attribut autofocus pour une confirmation.
+   Téléphone (par défaut) : ancrée en bas, pleine largeur, coins du haut arrondis, boutons empilés.
+   PC : ajouter .dialogue-pc → centrée, boutons en ligne à droite. Largeur PC : dialogue-largeur-max (560px). */
+.dialogue {
+  inset-block: auto 0;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: calc(var(--espacement-base) * 4);            /* 16px */
+  color: var(--couleur-texte);
+  background: var(--couleur-surface);
+  border: none;
+  border-block-start: var(--bordure-forte) solid var(--couleur-texte);
+  border-radius: var(--rayon) var(--rayon) 0 0;
+}
+
+.dialogue::backdrop {
+  background: var(--couleur-voile);
+}
+
+.dialogue-contenu {
+  overflow-wrap: anywhere;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--espacement-base) * 4);                /* 16px */
+}
+
+.dialogue-titre {
+  margin: 0;
+  font: var(--texte-titre);
+}
+
+.dialogue-contenu p {
+  margin: 0;
+}
+
+.dialogue-pc {
+  inset-block: 0;
+  max-width: var(--dialogue-largeur-max);               /* 560px */
+  margin: auto;
+  border: var(--bordure-forte) solid var(--couleur-texte);
+  border-radius: var(--rayon);
+}
+
+/* Bloc de fin (composants.md ; maquettes M7, N5, T5, D4, C8)
+   Icône ✓ décorative (cachée aux lecteurs d'écran), message en texte-titre (zone role="status"),
+   état de synchronisation, groupe d'actions. Téléphone : centré. PC (.bloc-fin-pc) : aligné à gauche.
+   Icône de 48px (zone-tactile-min) : taille à valider. */
+.bloc-fin {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--espacement-base) * 4);                /* 16px */
+  text-align: center;
+}
+
+.bloc-fin p {
+  margin: 0;
+}
+
+.bloc-fin-icone {
+  width: var(--zone-tactile-min);
+  height: var(--zone-tactile-min);
+  color: var(--couleur-succes);                         /* ✓ vert, maquette M7 (4,67:1, checklist M7) */
+}
+
+/* Zone annoncée du bloc de fin : message et état, empilés et centrés. */
+.bloc-fin-annonce {
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--espacement-base) * 4);                /* 16px */
+}
+
+.bloc-fin-message {
+  font: var(--texte-titre);
+}
+
+.bloc-fin .groupe-actions {
+  align-self: stretch;
+}
+
+.bloc-fin-pc {
+  align-items: flex-start;
+  text-align: start;
+}
+
+/* Bloc d'erreur bloquante (composants.md ; maquette C3b)
+   Comme le message d'alerte, mais plus fort : bordure-erreur (3px) en couleur-erreur,
+   titre ⚠ en texte-section, cause, consigne. Le focus est placé dessus à l'ouverture (tabindex="-1"). */
+.bloc-erreur {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--espacement-base) * 2);                /* 8px */
+  padding: calc(var(--espacement-base) * 4);            /* 16px */
+  color: var(--couleur-texte);
+  background: var(--couleur-surface);
+  border: var(--bordure-erreur) solid var(--couleur-erreur);
+  border-radius: var(--rayon);
+}
+
+.bloc-erreur p {
+  margin: 0;
+}
+
+.bloc-erreur-titre {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--espacement-base) * 2);                /* 8px */
+  font: var(--texte-section);
+  color: var(--couleur-erreur);
+}
+
+/* Le focus est placé sur le bloc par la page (pas par Tab) : contour toujours visible. */
+.bloc-erreur:focus {
+  outline: var(--focus-epaisseur) var(--focus-style) var(--couleur-focus);
+  outline-offset: var(--focus-decalage);
+}
+
+
+/* ----- Gabarits ----- */
+/* La mise en page d'un écran entier (composants.md, section Gabarits) : où se placent les organismes.
+   La classe se met sur <body> : <body class="gabarit-telephone">. Le bandeau va alors d'un bord à l'autre.
+   Aucun token de largeur d'écran : téléphone et PC sont deux gabarits séparés. */
+
+/* Téléphone (M1 à M7, N3 à N5, T1 à T5)
+   Bandeau en haut, contenu en une colonne, actions principales en bas de l'écran, à portée de pouce.
+   Si le contenu est plus haut que l'écran, les actions viennent après lui (elles ne restent pas collées
+   en bas pendant le défilement : à valider avec Marc). Pour M2 et N4, voir .gabarit-bas-fixe. */
+.gabarit-telephone {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  margin: 0;                                            /* le bandeau touche les bords, comme sur les maquettes */
+  padding: 0;
+}
+
+.gabarit-contenu {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--espacement-base) * 4);                /* 16px */
+  padding: calc(var(--espacement-base) * 4);            /* 16px */
+}
+
+/* Zone d'annonce vide (encart « Hors connexion » absent) : elle reste dans la page pour être
+   annoncée, mais n'ajoute pas d'espace (on retire l'écart de 16px qui la suit). */
+.gabarit-contenu > :is([role="status"], [role="alert"]):not(:has(> :not(template))),
+.gabarit-pc-contenu > :is([role="status"], [role="alert"]):not(:has(> :not(template))),
+.dialogue-contenu > :is([role="status"], [role="alert"]):not(:has(> :not(template))) {
+  margin-block-end: calc(var(--espacement-base) * -4);  /* -16px */
+}
+
+.gabarit-contenu > :is(h1, h2, p) {
+  margin: 0;
+}
+
+/* T1 : onglets et liste ; l'état T5 occupe l'espace restant sous les onglets. */
+.gabarit-suivi-demandes {
+  margin: 0;
+}
+
+.suivi-demandes {
+  flex: 1;
+}
+
+.suivi-demandes .barre-onglets {
+  margin-inline: calc(var(--espacement-base) * -4);
+}
+
+.gabarit-suivi-demandes .entete-mobile-titre {
+  overflow-wrap: anywhere;
+}
+
+.suivi-demandes .onglet[aria-selected="false"] {
+  color: var(--couleur-texte-2);
+}
+
+.suivi-demandes .ligne-cliquable-contenu {
+  overflow-wrap: anywhere;
+}
+
+.suivi-demandes .etiquette {
+  white-space: normal;
+}
+
+.suivi-demandes .carte-liste > li:first-of-type {
+  border-block-start: none;
+}
+
+.suivi-demandes-vide {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.suivi-demandes-vide .bloc-fin-message {
+  margin: 0;
+}
+
+/* T2 : fiche et actions du détail d'une demande. */
+.detail-demande {
+  overflow-wrap: anywhere;
+}
+
+.detail-demande :is(.bouton-contact, .gabarit-bas .bouton-principal, .gabarit-bas .bouton-secondaire) {
+  min-height: calc(var(--zone-tactile-min) + var(--espacement-base)); /* 52px, fiche T2 */
+}
+
+.detail-demande .bouton-principal {
+  text-decoration: none;
+}
+
+.detail-demande-statut {
+  display: grid;
+  gap: var(--espacement-base);
+}
+
+.detail-demande .paire {
+  grid-template-columns: min(calc(var(--espacement-base) * 24), 50%) minmax(0, 1fr);
+}
+
+.detail-demande .texte-reference {
+  white-space: normal;
+}
+
+.detail-demande-note {
+  white-space: pre-wrap;
+}
+
+.detail-demande .detail-demande-reponse {
+  display: grid;
+  gap: var(--espacement-base);
+  padding: calc(var(--espacement-base) * 3);
+}
+
+.detail-demande-reponse > * + * {
+  border-block-start: none;
+}
+
+.detail-demande-reponse h2 {
+  margin: 0;
+}
+
+.detail-demande-ajout {
+  align-self: flex-start;
+}
+
+/* T3 : contrôles de 52 px et unité à droite dans le champ du prix. */
+.saisie-reponse :is(.rappel-garage, .choix-radio, .champ, .bouton-principal) {
+  min-height: calc(var(--zone-tactile-min) + var(--espacement-base));
+}
+
+.saisie-reponse .rappel-garage {
+  overflow-wrap: anywhere;
+}
+
+.saisie-reponse .rappel-garage .texte-reference {
+  white-space: normal;
+}
+
+.saisie-reponse .champ {
+  font: var(--texte-reference);
+  padding-inline-end: calc(var(--espacement-base) * 10);
+}
+
+.saisie-reponse-unite {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: calc(var(--espacement-base) * 4);
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+}
+
+/* T4 : le formulaire reste lisible sur une largeur réduite. */
+.modification-demande {
+  overflow-wrap: anywhere;
+}
+
+.modification-demande .interrupteur {
+  flex-wrap: wrap;
+}
+
+.modification-demande .gabarit-bas > .bouton-texte {
+  align-self: center;
+  width: auto;
+}
+
+.gabarit-bas {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--espacement-base) * 3);                /* 12px, comme le groupe d'actions */
+  margin-block-start: auto;                              /* poussé en bas de l'écran */
+  padding: calc(var(--espacement-base) * 4);            /* 16px */
+}
+
+.gabarit-bas > * {
+  width: 100%;
+}
+
+/* Variante : actions toujours visibles en bas, même quand le contenu défile. M2 (fiche M2 et
+   choix de Jimmy du 09/12) et N4 (fiche N4 : « Enregistrer la demande » reste visible en bas).
+   Le fond cache le contenu qui passe dessous. */
+.gabarit-bas-fixe {
+  position: sticky;
+  inset-block-end: 0;
+  background-color: var(--couleur-fond);
+}
+
+/* Un élément qui reçoit le focus ne doit pas rester caché sous les boutons fixés :
+   la page garde, en bas, la hauteur de la zone (deux boutons, l'écart de 12px et les marges de 16px). */
+:root:has(.gabarit-bas-fixe) {
+  scroll-padding-block-end: calc(var(--zone-tactile-min) * 2 + var(--espacement-base) * 11);
+}
+
+/* Un seul bouton fixé (N4) : un bouton et les marges de 16px. */
+:root:has(.gabarit-bas-fixe > :only-child) {
+  scroll-padding-block-end: calc(var(--zone-tactile-min) + var(--espacement-base) * 8);
+}
+
+/* Téléphone · déverrouillage (M1) : pas de bandeau sombre (maquette M1, décision du 08/12) ;
+   seul l'interrupteur de thème, en haut à droite, sur le fond.
+   Le panneau occupe l'écran, pavé et « Déverrouiller » en bas. */
+.gabarit-deverrouillage-haut {
+  display: flex;
+  justify-content: flex-end;
+  padding: calc(var(--espacement-base) * 2);            /* 8px */
+}
+
+.gabarit-deverrouillage .gabarit-contenu,
+.gabarit-deverrouillage .panneau-deverrouillage {
+  flex-grow: 1;
+}
+
+.gabarit-deverrouillage .panneau-deverrouillage > .pave-numerique {
+  margin-block-start: auto;                              /* pavé à portée de pouce */
+}
+
+/* Téléphone · fin (M7, N5, T5) : le bloc de fin centré dans la hauteur. */
+.gabarit-fin .bloc-fin {
+  flex-grow: 1;
+  justify-content: center;
+}
+
+/* « Retour à l'accueil » sous le bouton principal : centré, à sa taille (maquette M7). */
+.gabarit-fin .gabarit-bas > .bouton-texte {
+  align-self: center;
+  width: auto;
+}
+
+/* Le contenu occupe la hauteur libre (encart « Hors connexion » en haut, bloc de fin au milieu). */
+.gabarit-fin .gabarit-contenu {
+  flex-grow: 1;
+}
+
+/* PC (D1 à D4, C1 à C10, G1, R1)
+   En-tête PC, puis le titre de la page avec une information à droite (synchronisation, filtres,
+   navigation de mois), le contenu, et la barre d'actions en bas. Marges de 24px : à valider. */
+.gabarit-pc {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  margin: 0;                                            /* le bandeau touche les bords, comme sur les maquettes */
+  padding: 0;
+}
+
+.gabarit-pc-contenu {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  gap: calc(var(--espacement-base) * 4);                /* 16px */
+  padding: calc(var(--espacement-base) * 6);            /* 24px */
+}
+
+.gabarit-pc-contenu > p {
+  margin: 0;
+}
+
+.gabarit-pc-contenu > .barre-actions {
+  margin-block-start: auto;                              /* en bas de la page */
+}
+
+/* Titre de page : titre de niveau 1 à gauche, information à droite ; passe dessous si la place manque. */
+.titre-page {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: calc(var(--espacement-base) * 2) calc(var(--espacement-base) * 4);   /* 8px 16px */
+}
+
+.titre-page > :is(h1, h2, h3, h4, p),
+.titre-page > div > :is(h1, h2, h3, h4, p) {
+  margin: 0;
+}
+
+/* C2 à C3b · dépôt, vérification et échec de lecture d'un relevé. */
+.formulaire-releve {
+  display: grid;
+  align-content: start;
+  gap: calc(var(--espacement-base) * 4);
+}
+
+.formulaire-releve-colonnes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: calc(var(--espacement-base) * 6);
+}
+
+.formulaire-releve-colonnes > .formulaire-releve {
+  flex: 0 1 calc(var(--espacement-base) * 85); /* 340px, fiche C2 */
+  min-inline-size: 0;
+}
+
+.formulaire-releve-colonnes > .champ-formulaire {
+  flex: 1 1 calc(var(--espacement-base) * 85);
+  min-inline-size: 0;
+}
+
+.formulaire-releve [role="alert"]:not(:has(> :not(template))),
+.formulaire-releve .zone-depot-fichier:empty {
+  position: absolute;
+}
+
+.formulaire-releve .zone-depot-fichier {
+  overflow-wrap: anywhere;
+}
+
+.formulaire-releve .zone-depot-erreur {
+  border-width: var(--bordure-erreur);
+}
+
+.actions-releve {
+  align-items: end;
+  flex-wrap: wrap;
+}
+
+.actions-releve .groupe-actions-raison p {
+  margin: 0;
+}
+
+.actions-releve .bouton-texte:disabled {
+  text-decoration: none;
+}
+
+.titre-page-releve {
+  align-items: end;
+}
+
+.titre-page-releve > div {
+  display: grid;
+  gap: calc(var(--espacement-base) * 2);
+}
+
+.tableau-releve .tableau-montant {
+  text-align: end;
+}
+
+.tableau-releve tfoot :is(th, td) {
+  border-block-start: var(--bordure-forte) solid var(--couleur-texte);
+  border-block-end: 0;
+}
+
+.tableau-releve tfoot th,
+.bloc-erreur-releve strong {
+  font: var(--texte-libelle);
+}
+
+.tableau-releve-long {
+  /* L'en-tête et les six lignes visibles de la maquette C3. */
+  max-block-size: calc((1lh + var(--espacement-base) * 4 + var(--bordure-fine)) * 7 + var(--bordure-forte) * 3);
+}
+
+.bloc-erreur-releve > p:not(.bloc-erreur-titre) {
+  padding-inline-start: calc(var(--espacement-base) * 8);
+}
+
+/* C4 et C8 · rapport du relevé et confirmation. */
+.rapport-commandes,
+.rapport-actions {
+  align-items: center;
+}
+
+.rapport-compteurs,
+.rapport-filtre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--espacement-base) * 2) calc(var(--espacement-base) * 4);
+  margin: 0;
+  padding: 0;
+}
+
+.rapport-compteurs {
+  list-style: none;
+  font: var(--texte-libelle);
+}
+
+.rapport-filtre p,
+.rapport-actions p {
+  margin-block: 0;
+}
+
+.rapport-filtre .choix-radio {
+  gap: calc(var(--espacement-base) * 2);
+  padding-inline: var(--espacement-base);
+}
+
+.rapport-tableau-cadre {
+  /* L'en-tête et les huit lignes visibles sur la planche « Toutes les lignes ». */
+  max-block-size: min(100dvh, var(--tableau-hauteur-max));
+}
+
+.tableau-rapport tbody tr {
+  block-size: var(--zone-tactile-min);
+}
+
+.tableau-rapport tbody td {
+  padding-block: 0;
+}
+
+.tableau-rapport .rapport-cellule-action {
+  text-align: end;
+}
+
+.rapport-avec-icone {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacement-base);
+}
+
+.rapport-avec-icone .icone {
+  inline-size: calc(var(--espacement-base) * 4);
+  block-size: calc(var(--espacement-base) * 4);
+}
+
+.rapport-ecart,
+.rapport-rappel {
+  font: var(--texte-libelle);
+}
+
+.rapport-rappel {
+  padding: calc(var(--espacement-base) * 3);
+  border: var(--bordure-fine) solid var(--couleur-bordure);
+  border-radius: var(--rayon);
+}
+
+.rapport-fin {
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.rapport-fin p {
+  flex: 1;
+}
+
+/* C7 et C9 · Filtres et tableaux de suivi des relevés. */
+.titre-page-releve > .filtres-releves {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: calc(var(--espacement-base) * 4);
+  max-inline-size: 100%;
+}
+
+.filtres-releves .filtre {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.page-releves .message p {
+  overflow-wrap: anywhere;
+}
+
+/* Les mots restent entiers : quand la place manque, c'est le cadre du tableau qui défile. */
+:is(.tableau-ecarts, .tableau-historique) thead th {
+  white-space: nowrap;
+}
+
+.tableau-ecarts .tableau-actions > *,
+.tableau-historique .bouton-texte {
+  white-space: nowrap;
+}
+
+/* Maquette C7 : les deux actions sur une seule ligne. */
+.tableau-ecarts .tableau-actions {
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+}
+
+.tableau-historique tbody th {
+  font: var(--texte-courant);
+}
+
+.tableau-historique tbody tr {
+  height: calc(var(--zone-tactile-min) + var(--espacement-base) * 4);
+}
+
+.tableau-historique :is(td:nth-of-type(5), td:nth-of-type(6), th:last-child) {
+  text-align: end;
+}
+
+.message-regle {
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.message-regle p {
+  flex: 1;
+}
+
+.liste-releves-vide {
+  margin: 0;
+  text-align: center;
+}
+
+.liste-releves-vide:not(:empty) {
+  padding: calc(var(--espacement-base) * 6);
+  font: var(--texte-libelle);
+  background: var(--couleur-surface);
+  border: var(--bordure-forte) solid var(--couleur-texte);
+  border-radius: var(--rayon);
+}
+
+/* C5, C5b et C6 · détail et traitement d'un écart. */
+.detail-ecart-retour {
+  align-self: flex-start;
+}
+
+.detail-ecart-type {
+  display: grid;
+  gap: var(--espacement-base);
+}
+
+.detail-ecart-colonnes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--espacement-base) * 96)), 1fr));  /* 384px : un montant tient sur une ligne, sinon les blocs s'empilent */
+  gap: calc(var(--espacement-base) * 4);
+}
+
+/* Maquette C5 : pas de trait sous le titre du bloc, et l'icône du type à 24px. */
+.detail-ecart-bloc {
+  padding-block-end: calc(var(--espacement-base) * 2);
+}
+
+.detail-ecart-bloc > * + * {
+  border-block-start: none;
+}
+
+.detail-ecart-bloc h3 {
+  padding: calc(var(--espacement-base) * 3) calc(var(--espacement-base) * 4) var(--espacement-base);
+}
+
+.detail-ecart-type .icone {
+  inline-size: calc(var(--espacement-base) * 6);
+  block-size: calc(var(--espacement-base) * 6);
+}
+
+.detail-ecart-bloc .paire {
+  grid-template-columns: minmax(0, calc(var(--espacement-base) * 44)) minmax(0, 1fr);
+  padding-block: var(--espacement-base);
+  overflow-wrap: anywhere;
+}
+
+.detail-ecart-bloc dl {
+  margin: 0;
+  padding: 0;
+}
+
+.dialogue-ecart-contact {
+  display: grid;
+  gap: calc(var(--espacement-base) * 2);
+}
+
+.dialogue-ecart-contact h3 {
+  margin: 0;
+  font: var(--texte-section);
+}
+
+.dialogue-ecart-contact p .libelle {
+  display: inline;
+}
+
+.dialogue-ecart-email,
+.dialogue-ecart-saisie {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: calc(var(--espacement-base) * 2);
+}
+
+.dialogue-ecart-email p {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.dialogue-ecart-saisie .champ-cadre {
+  flex: 1 1 calc(var(--zone-tactile-min) * 4);
+  min-inline-size: 0;
+}
+
+.dialogue-ecart .groupe-actions-pc,
+.detail-ecart-actions {
+  flex-wrap: wrap;
+}
+
+.dialogue-ecart-contact > [hidden],
+.detail-ecart-actions > [hidden] {
+  display: none;
+}
+
+.detail-ecart-actions p {
+  margin: 0;
+}
+
+.dialogue-ecart-question {
+  padding-block-start: calc(var(--espacement-base) * 2);
+  border-block-start: var(--bordure-fine) solid var(--couleur-bordure);
+}
+
+.dialogue-ecart :is(.bouton-principal, .bouton-secondaire),
+.detail-ecart :is(.bouton-principal, .bouton-secondaire) {
+  max-inline-size: 100%;
+  white-space: normal;
+}
+
+/* PC · déverrouillage (P1) : « Outil du commercial » en haut, sans menu ; panneau centré.
+   Largeur du panneau : 400px (espacement-base × 100), à valider. */
+.gabarit-pc-deverrouillage .gabarit-pc-contenu {
+  justify-content: center;
+}
+
+.gabarit-pc-deverrouillage .panneau-deverrouillage {
+  width: 100%;
+  max-width: calc(var(--espacement-base) * 100);
+  margin-inline: auto;
+}
+
+/* Sur PC, le panneau est une carte titrée « Déverrouiller » (maquette P1), « Code oublié ? » centré. */
+.panneau-deverrouillage-carte {
+  padding: calc(var(--espacement-base) * 6);            /* 24px, à valider */
+  background: var(--couleur-surface);
+  border: var(--bordure-forte) solid var(--couleur-texte);
+  border-radius: var(--rayon);
+}
+
+.panneau-deverrouillage-titre {
+  margin: 0;
+  font: var(--texte-section);
+}
+
+.panneau-deverrouillage-carte .panneau-deverrouillage-liens {
+  justify-content: center;
+}
+
+.gabarit-pc-deverrouillage .entete-pc-haut {
+  min-height: var(--zone-tactile-min);
+}
+
+/* Fenêtres de dialogue (téléphone et PC) : aucun gabarit propre. L'écran d'origine reste dessous ;
+   la fenêtre .dialogue (ou .dialogue .dialogue-pc) s'ouvre par-dessus avec showModal(),
+   et le navigateur pose le fond grisé couleur-voile. */
+
+/* Bloc de fin encadré (maquette D4) : cadre de carte, ✓ de 24px à gauche, message en texte-section,
+   temps de saisie, bouton texte. Tailles relevées à l'œil sur la maquette : à valider. */
+.bloc-fin-encadre {
+  flex-direction: row;
+  gap: calc(var(--espacement-base) * 4);                /* 16px */
+  padding: calc(var(--espacement-base) * 6);            /* 24px */
+  background: var(--couleur-surface);
+  border: var(--bordure-forte) solid var(--couleur-texte);
+  border-radius: var(--rayon);
+}
+
+.bloc-fin-icone-petite {
+  flex-shrink: 0;
+  color: var(--couleur-succes);
+}
+
+.bloc-fin-colonne {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(var(--espacement-base) * 2);                /* 8px */
+}
+
+.bloc-fin-annonce-pc {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--espacement-base) * 1);                /* 4px */
+}
+
+.bloc-fin-message-pc {
+  font: var(--texte-section);
+}
+
+/* Réglages (maquette R1) : sections encadrées l'une sous l'autre, les deux premières côte à côte.
+   Largeur de lecture : 1040px (eb × 260), relevée à l'œil sur la maquette : à valider. */
+.reglages-largeur {
+  max-width: calc(var(--espacement-base) * 260);
+}
+
+.reglages-grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(calc(var(--espacement-base) * 80), 1fr));   /* 320px mini, à valider */
+  gap: calc(var(--espacement-base) * 4);                /* 16px */
+}
+
+.section-reglage {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(var(--espacement-base) * 2);                /* 8px */
+  padding: calc(var(--espacement-base) * 5);            /* 20px, relevé à l'œil : à valider */
+  background: var(--couleur-surface);
+  border: var(--bordure-forte) solid var(--couleur-texte);
+  border-radius: var(--rayon);
+}
+
+.section-reglage :is(h2, p) {
+  margin: 0;
+}
+
+/* Boutons de section en bas de la carte, alignés d'une carte à l'autre (maquette R1, planche 4). */
+.section-reglage-bas {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(var(--espacement-base) * 2);                /* 8px */
+  margin-block-start: auto;
+  padding-block-start: calc(var(--espacement-base) * 2);
+}
+
+.section-reglage-liens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--espacement-base) * 6);                /* 24px */
+}
+
+/* Tableau d'une section : sans cadre, largeur relevée sur la maquette (832px, eb × 208) : à valider. */
+.tableau-reglage {
+  max-width: calc(var(--espacement-base) * 208);
+}
+
+/* Points du code alignés à gauche dans les fenêtres de R1 (maquette R1, planche 2). */
+.champ-code-gauche {
+  text-align: start;
+}
+
+
+/* C10 · Variante formulaire de la carte fournisseur. */
+.page-regles-commission .titre-page {
+  display: grid;
+  justify-items: start;
+  overflow-wrap: anywhere;
+}
+
+.page-regles-commission .cartes-fournisseurs {
+  align-items: start;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--espacement-base) * 60)), 1fr));
+}
+
+.carte-regle {
+  min-inline-size: 0;
+  gap: 0;
+  overflow-wrap: anywhere;
+}
+
+.carte-regle > :not(:first-child, :empty, :has(> template:only-child)) {
+  margin-block-start: calc(var(--espacement-base) * 4);
+}
+
+.carte-regle .champ[readonly] {
+  border-color: var(--couleur-texte-2);
+  color: var(--couleur-texte-2);
+}
+
+.actions-regles {
+  justify-content: flex-end;
+}
+
+
+/* Sommaire du prototype (index.html) : lien, puis phrase qui dit ce que la page montre. */
+.liste-pages {
+  display: grid;
+  gap: calc(var(--espacement-base) * 2);
+}
+
+.liste-pages h2 {
+  margin: 0;
+}
+
+.liste-pages li {
+  padding: calc(var(--espacement-base) * 2);
+}
+
+.liste-pages li > p {
+  padding-inline: calc(var(--espacement-base) * 2);
+}
+
+
+/* ----- Pied de page (mentions légales et politique de confidentialité) -----
+   Sur chaque page, à la fin du contenu. Deux boutons texte : 48px de haut, texte-petit ; l'un sous
+   l'autre si la place manque. Absent du style guide d'origine et des maquettes : à valider. */
+.pied-de-page {
+  margin-block-start: auto;                              /* en bas de l'écran si la page est courte */
+  padding-inline: calc(var(--espacement-base) * 2);     /* 8px */
+}
+
+.gabarit-bas ~ .pied-de-page {
+  margin-block-start: 0;                                 /* les actions sont déjà poussées en bas */
+}
+
+.pied-de-page ul {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pied-de-page .bouton-texte {
+  font: var(--texte-petit);
+}

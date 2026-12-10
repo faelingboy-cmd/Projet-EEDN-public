@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Détail du fournisseur – Outil du commercial</title>
+
+  <link rel="stylesheet" href="../css/reset.css">
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/composants.css">
+
+  <script src="../js/app.js" defer></script>
+  <script src="../js/vendor/cdn.min.js" defer></script>
+</head>
+<!-- D2 Détail d'un fournisseur, PC. Fiche : .claude/skills/design-system/ecrans/D2-detail-d-un-fournisseur.md ;
+     maquette : docs/05-design/D2-detail-d-un-fournisseur.pdf. Gabarit : PC · page de travail.
+     Fournisseur par l'adresse : ?fournisseur=1, 2 ou 3. Lignes : jeu fictif de la soirée (js/app.js).
+     Autre état par l'adresse : ?etat=hors-connexion. -->
+<body class="gabarit-pc" x-data="detailFournisseur('d1-recapitulatif-du-soir.html')" x-effect="document.title = fournisseur + ' – Outil du commercial'">
+
+  <header class="bandeau entete-pc">
+    <div class="entete-pc-haut">
+      <p class="entete-pc-nom">Outil du commercial</p>
+      <div class="entete-pc-outils">
+        <a class="bouton-icone" href="r1-reglages.html" aria-label="Réglages"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg></a>
+        <button type="button" class="bouton-icone interrupteur-theme"
+                aria-label="Thème sombre : désactivé"
+                :aria-label="$store.theme.sombre ? 'Thème sombre : activé' : 'Thème sombre : désactivé'"
+                @click="$store.theme.basculer()">
+          <svg x-show="!$store.theme.sombre" class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+          <svg x-show="$store.theme.sombre" x-cloak class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav class="menu-principal" aria-label="Menu principal">
+      <ul>
+        <li><a class="lien-menu" href="d1-recapitulatif-du-soir.html" aria-current="page">Récapitulatif du soir</a></li>
+        <li><a class="lien-menu" href="c1-commissions-du-mois.html">Commissions</a></li>
+        <li><a class="lien-menu" href="c7-liste-des-ecarts.html">Écarts</a></li>
+        <li><a class="lien-menu" href="c9-historique-des-releves.html">Historique des relevés</a></li>
+        <li><a class="lien-menu" href="c10-regles-de-commission.html">Règles de commission</a></li>
+        <li><a class="lien-menu" href="g1-garages.html">Garages</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="gabarit-pc-contenu">
+    <!-- Encart « Hors connexion » (même texte que D1) : les actions restent possibles. -->
+    <div role="status">
+      <template x-if="horsConnexion">
+        <div class="message message-ecran"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M4.929 4.929 19.07 19.071"/></svg><p>Hors connexion : le récapitulatif affiche les commandes reçues jusqu'à la dernière synchronisation.</p></div>
+      </template>
+    </div>
+    <!-- Fournisseur terminé : message d'écran en haut du contenu (décision du 07/12). -->
+    <div role="status">
+      <template x-if="termine">
+        <div class="message message-ecran message-succes message-champ d2-termine" tabindex="-1"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><p x-text="fournisseur + ' : toutes les lignes sont saisies.'"></p></div>
+      </template>
+    </div>
+
+    <p><a class="bouton-texte bouton-texte-retour" :href="lienRecap" href="d1-recapitulatif-du-soir.html"><span aria-hidden="true">←</span> Récapitulatif du soir</a></p>
+
+    <div class="titre-page">
+      <div>
+        <h1 class="titre-ecran" id="d2-titre" tabindex="-1" x-ref="titre" x-text="fournisseur">Fournisseur 1</h1>
+        <p class="texte-secondaire" x-text="compteurASaisir"></p>
+      </div>
+      <!-- Pas encore d'adresse réelle du site : le lien ouvre un onglet vide (à brancher). -->
+      <a class="bouton-secondaire lien-externe" href="about:blank" target="_blank" rel="noopener"><span x-text="'Ouvrir le site de ' + fournisseur + ' (nouvel onglet)'"></span><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg></a>
+    </div>
+
+    <template x-if="termine">
+      <p><a class="bouton-principal" :href="lienRecap" href="d1-recapitulatif-du-soir.html">Retour au récapitulatif</a></p>
+    </template>
+
+    <div class="tableau-cadre">
+      <table class="tableau">
+        <caption class="texte-masque" x-text="'Lignes de ' + fournisseur"></caption>
+        <thead>
+          <tr>
+            <th scope="col"><label class="case-a-cocher"><input type="checkbox" x-ref="toutSelectionner" aria-label="Tout sélectionner (lignes à saisir)" :disabled="aSaisir.length === 0" @change="basculerTout($event.target.checked)"></label></th>
+            <th scope="col">Garage</th>
+            <th scope="col">Date</th>
+            <th scope="col">Réf. fournisseur</th>
+            <th scope="col">Quantité</th>
+            <th scope="col">Statut</th>
+            <th scope="col">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <template x-for="l in lignes" :key="l.id">
+            <tr :class="l.statut === 'saisie' && 'tableau-ligne-saisie'">
+              <td>
+                <template x-if="l.statut === 'a-saisir'">
+                  <label class="case-a-cocher"><input type="checkbox" :id="'d2-case-' + l.id" :value="l.id" x-model.number="coches" :aria-labelledby="'d2-garage-' + l.id + ' d2-ref-' + l.id"></label>
+                </template>
+                <template x-if="l.statut === 'saisie'">
+                  <span><span aria-hidden="true">—</span><span class="texte-masque">pas de case : ligne déjà saisie</span></span>
+                </template>
+              </td>
+              <td class="tableau-garage" :id="'d2-garage-' + l.id" x-text="l.garage"></td>
+              <td x-text="date(l)"></td>
+              <td><span class="texte-reference" :id="'d2-ref-' + l.id" x-text="l.reference"></span></td>
+              <td x-text="l.quantite"></td>
+              <td :class="l.statut === 'a-saisir' && 'tableau-statut-a-saisir'" x-text="l.statut === 'a-saisir' ? 'À saisir' : 'Saisie ✓'"></td>
+              <td>
+                <div class="tableau-actions">
+                  <template x-if="l.statut === 'a-saisir'">
+                    <button class="bouton-texte" type="button" :id="'d2-modifier-' + l.id" :aria-label="'Modifier ' + repere(l)" @click="ouvrirModification(l)"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>Modifier</button>
+                  </template>
+                  <template x-if="l.statut === 'a-saisir'">
+                    <button class="bouton-texte" type="button" :id="'d2-supprimer-' + l.id" :aria-label="'Supprimer ' + repere(l)" @click="ouvrirSuppression(l)">Supprimer</button>
+                  </template>
+                  <template x-if="l.statut === 'saisie'">
+                    <button class="bouton-texte" type="button" :aria-label="'Remettre à saisir ' + repere(l)" @click="remettreASaisir(l)">Remettre à saisir</button>
+                  </template>
+                </div>
+              </td>
+            </tr>
+          </template>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Barre d'actions : absente quand le fournisseur est terminé. -->
+    <template x-if="!termine">
+      <div class="barre-actions">
+        <p class="barre-actions-selection" aria-live="polite" x-text="compteurSelection"></p>
+        <div class="barre-actions-droite">
+          <p class="texte-secondaire" id="d2-raison-inactif" x-show="coches.length === 0">Cochez au moins une ligne pour continuer.</p>
+          <button class="bouton-principal" type="button" :disabled="coches.length === 0"
+                  :aria-describedby="coches.length === 0 ? 'd2-raison-inactif' : null" @click="marquerSaisies()">Marquer comme saisies</button>
+        </div>
+      </div>
+    </template>
+
+    <!-- Message après une action : zone toujours présente, sous la barre d'actions. -->
+    <div role="status" class="d2-message">
+      <template x-if="message">
+        <p class="message message-champ message-succes" tabindex="-1" x-ref="message"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span x-text="message"></span><template x-if="lienMessage && message.startsWith('Ligne déplacée')"><a class="bouton-texte" :href="lienMessage.href" x-text="lienMessage.texte"></a></template></p>
+      </template>
+    </div>
+  </main>
+
+  <!-- D3 « Modifier la ligne » : fenêtre centrée ; Échap ou « Annuler » ferme sans rien changer. -->
+  <dialog class="dialogue dialogue-pc" x-ref="dialogueModifier" aria-labelledby="d3-modifier-titre" @close="rendreFocus()">
+    <form class="dialogue-contenu" novalidate @submit.prevent="enregistrerLigne()">
+      <h2 class="dialogue-titre" id="d3-modifier-titre" tabindex="-1" x-ref="titreModifier" x-text="'Modifier la ligne · ' + (toutes.find(x => x.id === edition.id) || {}).garage + ' · ' + edition.origine"></h2>
+
+      <div class="champ-formulaire">
+        <label class="libelle" for="d3-reference">Référence (obligatoire)</label>
+        <div class="champ-cadre">
+          <input class="champ champ-reference" id="d3-reference" type="text" autocomplete="off" x-ref="referenceModifier" x-model="edition.reference" @change="majFournisseurs()"
+                 :aria-invalid="edition.erreurRef ? 'true' : null" aria-describedby="d3-reference-message">
+          <svg x-show="edition.erreurRef" x-cloak class="icone champ-icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+        </div>
+        <div id="d3-reference-message" role="alert">
+          <template x-if="edition.erreurRef">
+            <p class="message message-champ message-alerte"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span>Référence : remplissez ce champ.</span></p>
+          </template>
+        </div>
+      </div>
+
+      <div class="champ-formulaire">
+        <label class="libelle" for="d3-quantite">Quantité</label>
+        <div class="selecteur-quantite selecteur-quantite-compact">
+          <button class="bouton-secondaire" type="button" aria-label="Diminuer la quantité" @click="changerQuantite(-1)">−</button>
+          <div class="champ-cadre">
+            <input class="champ" id="d3-quantite" type="text" inputmode="numeric" autocomplete="off" x-ref="quantiteModifier" x-model="edition.quantite"
+                   :aria-invalid="edition.erreurQte ? 'true' : null" aria-describedby="d3-quantite-message">
+          </div>
+          <button class="bouton-secondaire" type="button" aria-label="Augmenter la quantité" @click="changerQuantite(1)">+</button>
+        </div>
+        <p class="texte-masque" aria-live="polite" x-text="annonceQuantite"></p>
+        <div id="d3-quantite-message" role="alert">
+          <template x-if="edition.erreurQte">
+            <p class="message message-champ message-alerte"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span>Quantité : indiquez au moins 1.</span></p>
+          </template>
+        </div>
+      </div>
+
+      <!-- Référence changée : plusieurs fournisseurs (ℹ) ou inconnue (⚠). Annoncé sans déplacer le focus. -->
+      <div role="status">
+        <template x-if="edition.cas === 'plusieurs'">
+          <div class="message message-ecran"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg><p>La référence <span class="texte-reference" x-text="edition.reference"></span> existe chez plusieurs fournisseurs.</p></div>
+        </template>
+      </div>
+      <div role="alert">
+        <template x-if="edition.cas === 'inconnue'">
+          <div class="message message-ecran message-alerte message-champ"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><p x-text="'Référence inconnue : ' + edition.reference + '. Choisissez le fournisseur.'"></p></div>
+        </template>
+      </div>
+
+      <fieldset class="groupe-radios">
+        <legend class="libelle">Fournisseur</legend>
+        <div class="groupe-radios-liste">
+          <template x-for="f in edition.possibles" :key="f">
+            <label class="choix-radio"><input type="radio" name="d3-fournisseur" :value="f" x-model="edition.fournisseur"><span class="choix-radio-texte"><span class="choix-radio-libelle" x-text="f"></span></span></label>
+          </template>
+        </div>
+      </fieldset>
+
+      <div class="groupe-actions groupe-actions-pc">
+        <p class="texte-secondaire groupe-actions-raison" id="d3-raison-inactif" x-show="!edition.fournisseur">Choisissez un fournisseur pour continuer.</p>
+        <button class="bouton-secondaire" type="button" @click="$refs.dialogueModifier.close()">Annuler</button>
+        <button class="bouton-principal" type="submit" :disabled="!edition.fournisseur" :aria-describedby="!edition.fournisseur ? 'd3-raison-inactif' : null">Enregistrer la ligne</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- D3 « Supprimer cette ligne ? » : focus sur « Annuler » à l'ouverture. -->
+  <dialog class="dialogue dialogue-pc" x-ref="dialogueSupprimer" aria-labelledby="d3-supprimer-titre" aria-describedby="d3-supprimer-consequence" @close="rendreFocus()">
+    <div class="dialogue-contenu">
+      <h2 class="dialogue-titre" id="d3-supprimer-titre">Supprimer cette ligne ?</h2>
+      <template x-if="aSupprimer">
+        <p x-text="repere(aSupprimer) + ' · quantité ' + aSupprimer.quantite + ' · ' + aSupprimer.fournisseur"></p>
+      </template>
+      <div id="d3-supprimer-consequence" class="dialogue-contenu">
+        <p>Cette action est définitive.</p>
+        <template x-if="aSupprimer && derniereDeLaCommande(aSupprimer)">
+          <p class="texte-important" x-text="'C\'est la dernière ligne de la commande de ' + aSupprimer.garage + ' : la commande sera supprimée.'"></p>
+        </template>
+      </div>
+      <div class="groupe-actions groupe-actions-pc">
+        <button class="bouton-secondaire" type="button" autofocus @click="$refs.dialogueSupprimer.close()">Annuler</button>
+        <button class="bouton-secondaire bouton-suppression" type="button" @click="supprimer()"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Supprimer la ligne</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Pied de page : liens vers les deux pages légales, sur chaque page. -->
+  <footer class="pied-de-page">
+    <ul role="list">
+      <li><a class="bouton-texte" href="mentions-legales.html" target="_blank" rel="noopener">Mentions légales (nouvel onglet)</a></li>
+      <li><a class="bouton-texte" href="confidentialite.html" target="_blank" rel="noopener">Politique de confidentialité (nouvel onglet)</a></li>
+    </ul>
+  </footer>
+</body>
+</html>

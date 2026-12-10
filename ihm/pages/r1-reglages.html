@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Réglages – Outil du commercial</title>
+
+  <link rel="stylesheet" href="../css/reset.css">
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/composants.css">
+
+  <script src="../js/app.js" defer></script>
+  <script src="../js/vendor/cdn.min.js" defer></script>
+</head>
+<!-- R1 Réglages, PC. Fiche : .claude/skills/design-system/ecrans/R1-reglages.md ;
+     maquette : docs/05-design/R1-reglages.pdf. Gabarit : PC · page de travail ; fenêtres : PC · fenêtre de dialogue.
+     Page statique : aucun code vérifié, aucun email envoyé (décisions du 09/12, js/app.js).
+     États par l'adresse : ?etat=hors-connexion | vide | en-attente ; #temps-de-saisie : arrivée depuis D4. -->
+<body class="gabarit-pc" x-data="reglages()">
+
+  <header class="bandeau entete-pc">
+    <div class="entete-pc-haut">
+      <p class="entete-pc-nom">Outil du commercial</p>
+      <div class="entete-pc-outils">
+        <a class="bouton-icone" href="r1-reglages.html" aria-label="Réglages" aria-current="page"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg></a>
+        <button type="button" class="bouton-icone interrupteur-theme"
+                aria-label="Thème sombre : désactivé"
+                :aria-label="$store.theme.sombre ? 'Thème sombre : activé' : 'Thème sombre : désactivé'"
+                @click="$store.theme.basculer()">
+          <svg x-show="!$store.theme.sombre" class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+          <svg x-show="$store.theme.sombre" x-cloak class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav class="menu-principal" aria-label="Menu principal">
+      <ul>
+        <li><a class="lien-menu" href="d1-recapitulatif-du-soir.html">Récapitulatif du soir</a></li>
+        <li><a class="lien-menu" href="c1-commissions-du-mois.html">Commissions</a></li>
+        <li><a class="lien-menu" href="c7-liste-des-ecarts.html">Écarts</a></li>
+        <li><a class="lien-menu" href="c9-historique-des-releves.html">Historique des relevés</a></li>
+        <li><a class="lien-menu" href="c10-regles-de-commission.html">Règles de commission</a></li>
+        <li><a class="lien-menu" href="g1-garages.html">Garages</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="gabarit-pc-contenu reglages-largeur">
+    <!-- Encart « Hors connexion » : zone toujours présente, pour être annoncée quand le réseau tombe. -->
+    <div role="status">
+      <template x-if="horsConnexion">
+        <div class="message message-ecran"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M4.929 4.929 19.07 19.071"/></svg><p>Hors connexion : les réglages ne peuvent pas être modifiés.</p></div>
+      </template>
+    </div>
+
+    <h1 class="titre-ecran" id="r1-titre" tabindex="-1">Réglages</h1>
+
+    <div class="reglages-grille">
+      <section class="section-reglage" aria-labelledby="r1-code-titre">
+        <h2 id="r1-code-titre">Code d'accès</h2>
+        <p>Le code sert à déverrouiller l'outil sur le téléphone et sur le PC.</p>
+        <div role="status">
+          <template x-if="messageCode">
+            <p class="message message-champ message-succes"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span x-text="messageCode"></span></p>
+          </template>
+        </div>
+        <div class="section-reglage-bas">
+          <button class="bouton-secondaire" id="r1-changer-code" type="button" @click="ouvrirCode()" :disabled="horsConnexion" :aria-describedby="horsConnexion ? 'r1-raison-code' : null">Changer le code d'accès</button>
+          <p class="texte-secondaire" id="r1-raison-code" x-show="horsConnexion" x-cloak>Connexion nécessaire pour modifier ces réglages.</p>
+        </div>
+      </section>
+
+      <section class="section-reglage" aria-labelledby="r1-email-titre">
+        <h2 id="r1-email-titre">Email de réinitialisation</h2>
+        <p>Adresse utilisée par « Code oublié ? » : <span class="texte-reference">m•••@[domaine]</span></p>
+        <div role="status" class="r1-message-email">
+          <template x-if="messageEmail">
+            <p class="message message-champ message-succes" tabindex="-1"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span x-text="messageEmail"></span></p>
+          </template>
+        </div>
+        <template x-if="emailEnAttente">
+          <p>En attente de confirmation : <span class="texte-reference" x-text="emailEnAttente"></span>. L'adresse actuelle reste active jusque-là.</p>
+        </template>
+        <div class="section-reglage-bas">
+          <template x-if="!emailEnAttente">
+            <button class="bouton-secondaire" id="r1-modifier-email" type="button" @click="ouvrirEmail()" :disabled="horsConnexion" :aria-describedby="horsConnexion ? 'r1-raison-email' : null">Modifier l'email</button>
+          </template>
+          <template x-if="emailEnAttente">
+            <div class="section-reglage-liens">
+              <button class="bouton-texte" type="button" @click="renvoyerLien()" :disabled="horsConnexion" :aria-describedby="horsConnexion ? 'r1-raison-email' : null">Renvoyer le lien</button>
+              <button class="bouton-texte" type="button" @click="annulerChangement()" :disabled="horsConnexion" :aria-describedby="horsConnexion ? 'r1-raison-email' : null">Annuler le changement</button>
+            </div>
+          </template>
+          <p class="texte-secondaire" id="r1-raison-email" x-show="horsConnexion" x-cloak>Connexion nécessaire pour modifier ces réglages.</p>
+        </div>
+      </section>
+    </div>
+
+    <section class="section-reglage" aria-labelledby="temps-de-saisie">
+      <h2 id="temps-de-saisie" tabindex="-1">Temps de saisie du soir</h2>
+      <p x-show="departMesure">Avant l'outil : <strong>[durée mesurée]</strong> par soirée</p>
+      <p x-show="!departMesure" x-cloak>Avant l'outil : pas encore mesuré.</p>
+      <template x-if="soirees.length === 0">
+        <p class="texte-secondaire">Aucune soirée mesurée pour l'instant.</p>
+      </template>
+      <template x-if="soirees.length > 0">
+        <table class="tableau tableau-reglage">
+          <caption class="texte-masque">Historique des soirées, la plus récente en haut</caption>
+          <thead>
+            <tr><th scope="col">Date</th><th scope="col">Lignes saisies</th><th scope="col">Temps de saisie</th><th scope="col">Actions</th></tr>
+          </thead>
+          <tbody>
+            <template x-for="s in soireesVisibles" :key="s.id">
+              <tr>
+                <td x-text="s.date"></td>
+                <td x-text="s.lignes"></td>
+                <td class="texte-reference" x-text="s.duree"></td>
+                <td>
+                  <template x-if="!horsConnexion">
+                    <button class="bouton-texte" type="button" :id="'r1-supprimer-' + s.id" :aria-label="'Supprimer la soirée du ' + s.date" @click="ouvrirSuppression(s)">Supprimer</button>
+                  </template>
+                  <template x-if="horsConnexion"><span>—</span></template>
+                </td>
+              </tr>
+            </template>
+          </tbody>
+        </table>
+      </template>
+      <template x-if="!toutesVisibles && soirees.length > 3">
+        <button class="bouton-texte" type="button" @click="afficherPrecedentes()">Afficher les soirées précédentes</button>
+      </template>
+      <div role="status">
+        <template x-if="messageSoiree">
+          <p class="message message-champ message-succes"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span x-text="messageSoiree"></span></p>
+        </template>
+      </div>
+    </section>
+
+    <section class="section-reglage" aria-labelledby="r1-demandes-titre">
+      <h2 id="r1-demandes-titre">Demandes sans réponse</h2>
+      <p>Demandes restées « À traiter » depuis plus de [délai à définir] : <strong>[n]</strong></p>
+      <p>Avant l'outil : <strong>[nombre mesuré]</strong></p>
+      <p class="texte-secondaire">Compté chaque jour, pour suivre l'objectif « ne plus laisser de demande sans réponse ».</p>
+    </section>
+
+    <section class="section-reglage" aria-labelledby="r1-controle-titre">
+      <h2 id="r1-controle-titre">Temps de contrôle des relevés</h2>
+      <p>Avant l'outil : <strong>[durée mesurée]</strong> par mois</p>
+      <table class="tableau tableau-reglage">
+        <caption class="texte-masque">Temps de contrôle des relevés, par mois</caption>
+        <thead>
+          <tr><th scope="col">Mois</th><th scope="col">Relevés contrôlés</th><th scope="col">Temps de contrôle</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>[mois]</td><td>[n]</td><td class="texte-reference">[durée]</td></tr>
+          <tr><td>[mois]</td><td>[n]</td><td class="texte-reference">[durée]</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <!-- Fenêtre « Changer le code d'accès » : codes masqués, jamais affichés ni gardés. -->
+  <dialog class="dialogue dialogue-pc" x-ref="dialogueCode" aria-labelledby="r1-dialogue-code-titre" @close="rendreFocus()">
+    <form class="dialogue-contenu" novalidate @submit.prevent="enregistrerCode()">
+      <h2 class="dialogue-titre" id="r1-dialogue-code-titre">Changer le code d'accès</h2>
+        <div class="champ-formulaire">
+          <label class="libelle" for="r1-code-actuel">Code actuel</label>
+          <div class="champ-cadre">
+            <input class="champ champ-code champ-code-gauche" inputmode="numeric" id="r1-code-actuel" type="password" autocomplete="off" x-model="code.actuel"
+                   :aria-invalid="code.erreur === 'actuel' ? 'true' : null" aria-describedby="r1-code-actuel-message">
+            <svg x-show="code.erreur === 'actuel'" x-cloak class="icone champ-icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+          </div>
+          <div id="r1-code-actuel-message" role="alert">
+            <template x-if="code.erreur === 'actuel'">
+              <p class="message message-champ message-alerte"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span>Code actuel : code incorrect, réessayez.</span></p>
+            </template>
+          </div>
+        </div>
+        <div class="champ-formulaire">
+          <label class="libelle" for="r1-code-nouveau">Nouveau code d'accès</label>
+          <div class="champ-cadre">
+            <input class="champ champ-code champ-code-gauche" inputmode="numeric" id="r1-code-nouveau" type="password" autocomplete="off" x-model="code.nouveau"
+                   :aria-invalid="code.erreur === 'nouveau' ? 'true' : null" aria-describedby="r1-code-nouveau-message">
+            <svg x-show="code.erreur === 'nouveau'" x-cloak class="icone champ-icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+          </div>
+          <div id="r1-code-nouveau-message" role="alert">
+            <template x-if="code.erreur === 'nouveau'">
+              <p class="message message-champ message-alerte"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span>Nouveau code d'accès : [n] chiffres attendus.</span></p>
+            </template>
+          </div>
+        </div>
+        <div class="champ-formulaire">
+          <label class="libelle" for="r1-code-confirmation">Confirmer le code</label>
+          <div class="champ-cadre">
+            <input class="champ champ-code champ-code-gauche" inputmode="numeric" id="r1-code-confirmation" type="password" autocomplete="off" x-model="code.confirmation"
+                   :aria-invalid="code.erreur === 'confirmation' ? 'true' : null" aria-describedby="r1-code-confirmation-message">
+            <svg x-show="code.erreur === 'confirmation'" x-cloak class="icone champ-icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+          </div>
+          <div id="r1-code-confirmation-message" role="alert">
+            <template x-if="code.erreur === 'confirmation'">
+              <p class="message message-champ message-alerte"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span>Confirmer le code : les deux codes sont différents, recommencez.</span></p>
+            </template>
+          </div>
+        </div>
+      <div class="groupe-actions groupe-actions-pc">
+        <button class="bouton-secondaire" type="button" @click="$refs.dialogueCode.close()">Annuler</button>
+        <button class="bouton-principal" type="submit">Enregistrer le nouveau code</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Fenêtre « Modifier l'email » : aucun email n'est envoyé par la page statique. -->
+  <dialog class="dialogue dialogue-pc" x-ref="dialogueEmail" aria-labelledby="r1-dialogue-email-titre" @close="rendreFocus()">
+    <form class="dialogue-contenu" novalidate @submit.prevent="envoyerLien()">
+      <h2 class="dialogue-titre" id="r1-dialogue-email-titre">Modifier l'email</h2>
+        <div class="champ-formulaire">
+          <label class="libelle" for="r1-email-actuel">Code actuel</label>
+          <div class="champ-cadre">
+            <input class="champ champ-code champ-code-gauche" inputmode="numeric" id="r1-email-actuel" type="password" autocomplete="off" x-model="email.actuel"
+                   :aria-invalid="email.erreur === 'actuel' ? 'true' : null" aria-describedby="r1-email-actuel-message">
+            <svg x-show="email.erreur === 'actuel'" x-cloak class="icone champ-icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+          </div>
+          <div id="r1-email-actuel-message" role="alert">
+            <template x-if="email.erreur === 'actuel'">
+              <p class="message message-champ message-alerte"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span>Code actuel : code incorrect, réessayez.</span></p>
+            </template>
+          </div>
+        </div>
+        <div class="champ-formulaire">
+          <label class="libelle" for="r1-email-nouvel">Nouvel email</label>
+          <div class="champ-cadre">
+            <input class="champ champ-reference" id="r1-email-nouvel" type="email" autocomplete="off" x-model="email.nouvel"
+                   :aria-invalid="email.erreur === 'nouvel' ? 'true' : null" aria-describedby="r1-email-nouvel-message">
+            <svg x-show="email.erreur === 'nouvel'" x-cloak class="icone champ-icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+          </div>
+          <div id="r1-email-nouvel-message" role="alert">
+            <template x-if="email.erreur === 'nouvel'">
+              <p class="message message-champ message-alerte"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span>Nouvel email : vérifiez l'adresse.</span></p>
+            </template>
+          </div>
+        </div>
+      <div class="groupe-actions groupe-actions-pc">
+        <button class="bouton-secondaire" type="button" @click="$refs.dialogueEmail.close()">Annuler</button>
+        <button class="bouton-principal" type="submit">Envoyer le lien de confirmation</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Fenêtre « Supprimer cette soirée ? » : focus sur « Annuler » à l'ouverture. -->
+  <dialog class="dialogue dialogue-pc" x-ref="dialogueSoiree" aria-labelledby="r1-dialogue-soiree-titre" aria-describedby="r1-dialogue-soiree-consequence" @close="rendreFocus()">
+    <div class="dialogue-contenu">
+      <h2 class="dialogue-titre" id="r1-dialogue-soiree-titre">Supprimer cette soirée ?</h2>
+      <template x-if="aSupprimer"><p x-text="resume(aSupprimer)"></p></template>
+      <p id="r1-dialogue-soiree-consequence">Cette action est définitive : la soirée ne comptera plus dans le suivi du temps de saisie.</p>
+      <div class="groupe-actions groupe-actions-pc">
+        <button class="bouton-secondaire" type="button" autofocus @click="$refs.dialogueSoiree.close()">Annuler</button>
+        <button class="bouton-secondaire bouton-suppression" type="button" @click="supprimerSoiree()"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Supprimer la soirée</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Pied de page : liens vers les deux pages légales, sur chaque page. -->
+  <footer class="pied-de-page">
+    <ul role="list">
+      <li><a class="bouton-texte" href="mentions-legales.html" target="_blank" rel="noopener">Mentions légales (nouvel onglet)</a></li>
+      <li><a class="bouton-texte" href="confidentialite.html" target="_blank" rel="noopener">Politique de confidentialité (nouvel onglet)</a></li>
+    </ul>
+  </footer>
+</body>
+</html>

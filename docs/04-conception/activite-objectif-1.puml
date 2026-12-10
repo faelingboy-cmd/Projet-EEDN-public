@@ -1,0 +1,36 @@
+@startuml
+title Traiter les commandes de la journée
+
+|Pendant la visite|
+start
+:Marc ouvre l'application de prise de commandes;
+if (le garage est déjà enregistré ?) then (oui)
+  :Marc choisit le garage;
+else (non)
+  :Marc ajoute le garage (seul le nom est obligatoire);
+endif
+repeat
+  :Marc saisit une ligne (référence, quantité);
+  if (la référence existe chez un seul fournisseur ?) then (oui)
+    :l'application rattache la ligne à ce fournisseur;
+  else (non : plusieurs fournisseurs ou référence inconnue)
+    :l'application signale la ligne;
+    :Marc choisit lui-même le fournisseur de la ligne;
+  endif
+repeat while (autre pièce à commander ?) is (oui) not (non)
+:l'application enregistre la commande (même sans connexion);
+
+|Le soir|
+:Marc ouvre le récapitulatif de ses commandes par fournisseur;
+repeat
+  :Marc ouvre le récapitulatif d'un fournisseur;
+  if (une ligne est à corriger ?) then (oui)
+    :Marc corrige ou supprime la ligne;
+  else (non)
+  endif
+  :Marc saisit les lignes sur le site du fournisseur;
+  :Marc marque chaque ligne comme saisie;
+repeat while (reste-t-il des lignes à saisir chez un autre fournisseur ?) is (oui) not (non)
+:toutes les commandes sont passées, Marc a fini sa journée;
+stop
+@enduml

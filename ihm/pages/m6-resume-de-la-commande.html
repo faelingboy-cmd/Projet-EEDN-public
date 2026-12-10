@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nouvelle commande · Résumé – Outil du commercial</title>
+
+  <link rel="stylesheet" href="../css/reset.css">
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/composants.css">
+
+  <script src="../js/app.js" defer></script>
+  <script src="../js/vendor/cdn.min.js" defer></script>
+</head>
+<!-- M6 Résumé de la commande, téléphone, avec la fenêtre « Modifier la ligne » et la fenêtre M6b « Supprimer une ligne ».
+     Fiches : .claude/skills/design-system/ecrans/M6-resume-de-la-commande.md et M6b-supprimer-une-ligne.md ;
+     maquettes : docs/05-design/M6-resume-de-la-commande.pdf et M6b-supprimer-une-ligne.pdf.
+     Gabarits : Téléphone · étape de saisie, Téléphone · fenêtre de dialogue.
+     Les lignes viennent de M4 (mémoire de l'onglet) ; ouverte sans ligne, la page renvoie à M4.
+     Autre état par l'adresse : ?etat=hors-connexion (voir js/app.js). -->
+<body class="gabarit-telephone" x-data="resumeCommande('m4-ajouter-les-lignes.html', 'm7-confirmation-d-enregistrement.html')">
+
+  <header class="bandeau entete-mobile">
+    <a class="bouton-icone bouton-retour" aria-label="Retour" href="m4-ajouter-les-lignes.html"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></a>
+    <h1 class="entete-mobile-titre">Nouvelle commande · Résumé</h1>
+    <button type="button" class="bouton-icone interrupteur-theme"
+            aria-label="Thème sombre : désactivé"
+            :aria-label="$store.theme.sombre ? 'Thème sombre : activé' : 'Thème sombre : désactivé'"
+            @click="$store.theme.basculer()">
+      <svg x-show="!$store.theme.sombre" class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      <svg x-show="$store.theme.sombre" x-cloak class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+    </button>
+  </header>
+  <p class="texte-etape entete-mobile-etape">Étape 3 sur 3 · Résumé</p>
+
+  <main class="gabarit-contenu">
+    <!-- Encart « Hors connexion » : zone toujours présente, pour être annoncée quand le réseau tombe. -->
+    <div role="status">
+      <template x-if="horsConnexion">
+        <div class="message message-ecran"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M4.929 4.929 19.07 19.071"/></svg><p>Hors connexion : vos commandes et demandes sont enregistrées sur le téléphone.</p></div>
+      </template>
+    </div>
+
+    <!-- Rappel du garage et de la date (variante sans « Changer »). -->
+    <div class="rappel-garage">
+      <p class="rappel-garage-nom" x-text="garage + ' · ' + date">Garage A · [date]</p>
+    </div>
+
+    <!-- Lignes de la commande, modifiables. -->
+    <section class="liste-lignes" aria-label="Lignes de la commande">
+      <ul class="carte-liste">
+        <template x-for="(ligne, i) in lignes" :key="i">
+          <li class="ligne-commande">
+            <span class="ligne-commande-texte"><span class="texte-reference" x-text="texteLigne(ligne)"></span><span x-text="ligne.fournisseur"></span></span>
+            <button class="bouton-icone" type="button" :id="'m6-modifier-' + i" :aria-label="'Modifier la ligne ' + repere(i)" @click="ouvrirModification(i)"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg></button>
+            <button class="bouton-icone" type="button" :id="'m6-supprimer-' + i" :aria-label="'Supprimer la ligne ' + repere(i)" @click="ouvrirSuppression(i)"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
+          </li>
+        </template>
+      </ul>
+
+      <!-- « Ligne modifiée : … » ou « Ligne supprimée » : message de champ annoncé, sous la liste. -->
+      <div role="status">
+        <template x-if="message">
+          <p class="message message-champ message-succes"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span><span x-text="message.startsWith('Ligne modifiée') ? 'Ligne modifiée : ' : message"></span><span class="texte-reference" x-show="message.startsWith('Ligne modifiée')" x-text="message.startsWith('Ligne modifiée') ? message.replace('Ligne modifiée : ', '') : ''"></span></span></p>
+        </template>
+      </div>
+
+      <a class="bouton-texte" href="m4-ajouter-les-lignes.html"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>Ajouter une ligne</a>
+    </section>
+  </main>
+
+  <div class="gabarit-bas">
+    <button class="bouton-principal" type="button" @click="enregistrerCommande()">Enregistrer la commande</button>
+  </div>
+
+  <!-- Fenêtre « Modifier la ligne » (✎) : ancrée en bas ; Échap ou le retour du téléphone ferme sans rien changer. -->
+  <dialog class="dialogue" x-ref="dialogueModifier" @close="rendreFocus()" aria-labelledby="m6-modifier-titre">
+    <form class="dialogue-contenu" novalidate @submit.prevent="enregistrerLigne()">
+      <h2 class="dialogue-titre" id="m6-modifier-titre" tabindex="-1" x-ref="titreModifier">Modifier la ligne · <span class="texte-reference" x-text="edition.reference"></span></h2>
+
+      <div class="champ-formulaire">
+        <label class="libelle" for="m6-quantite">Quantité</label>
+        <div class="selecteur-quantite">
+          <button class="bouton-secondaire" type="button" aria-label="Diminuer la quantité" @click="changerQuantite(-1)">−</button>
+          <div class="champ-cadre">
+            <input class="champ" id="m6-quantite" type="text" inputmode="numeric" autocomplete="off" x-ref="quantiteModifier" x-model="edition.quantite"
+                   :aria-invalid="edition.erreur ? 'true' : null" aria-describedby="m6-quantite-message">
+            <svg x-show="edition.erreur" x-cloak class="icone champ-icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+          </div>
+          <button class="bouton-secondaire" type="button" aria-label="Augmenter la quantité" @click="changerQuantite(1)">+</button>
+        </div>
+        <p class="texte-masque" aria-live="polite" x-text="annonceQuantite"></p>
+        <div id="m6-quantite-message" role="alert">
+          <template x-if="edition.erreur">
+            <p class="message message-champ message-alerte"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span>Quantité : indiquez au moins 1.</span></p>
+          </template>
+        </div>
+      </div>
+
+      <fieldset class="groupe-radios">
+        <legend class="libelle">Fournisseur</legend>
+        <div class="groupe-radios-liste">
+          <template x-for="fournisseur in fournisseursPossibles" :key="fournisseur">
+            <label class="choix-radio"><input type="radio" name="m6-fournisseur" :value="fournisseur" x-model="edition.fournisseur"><span class="choix-radio-texte"><span class="choix-radio-libelle" x-text="fournisseur"></span><template x-if="fournisseursPossibles.length > 1 && fournisseursPossibles !== FOURNISSEURS_DE_MARC"><span class="choix-radio-detail">réf. fournisseur [réf.]</span></template></span></label>
+          </template>
+        </div>
+      </fieldset>
+
+      <div class="groupe-actions">
+        <button class="bouton-principal" type="submit">Enregistrer la ligne</button>
+        <button class="bouton-secondaire" type="button" @click="$refs.dialogueModifier.close()">Annuler</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- M6b « Supprimer une ligne » : focus sur « Annuler » à l'ouverture ; le titre est lu en premier. -->
+  <dialog class="dialogue" x-ref="dialogueSupprimer" @close="aSupprimer = -1; rendreFocus()" aria-labelledby="m6b-titre" aria-describedby="m6b-consequence">
+    <div class="dialogue-contenu">
+      <h2 class="dialogue-titre" id="m6b-titre">Supprimer cette ligne ?</h2>
+      <template x-if="aSupprimer >= 0">
+        <p><span x-text="garage"></span> · <span class="texte-reference" x-text="lignes[aSupprimer].reference"></span> · quantité <span class="texte-reference" x-text="lignes[aSupprimer].quantite"></span> · <span x-text="lignes[aSupprimer].fournisseur"></span></p>
+      </template>
+      <div id="m6b-consequence" class="dialogue-contenu">
+        <p class="texte-secondaire">Cette action est définitive.</p>
+        <p class="texte-important" x-show="lignes.length === 1">C'est la dernière ligne : la commande sera vide.</p>
+      </div>
+      <div class="groupe-actions">
+        <button class="bouton-secondaire bouton-suppression" type="button" @click="supprimer()"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>Supprimer la ligne</button>
+        <button class="bouton-secondaire" type="button" autofocus @click="$refs.dialogueSupprimer.close()">Annuler</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Pied de page : liens vers les deux pages légales, sur chaque page. -->
+  <footer class="pied-de-page">
+    <ul role="list">
+      <li><a class="bouton-texte" href="mentions-legales.html" target="_blank" rel="noopener">Mentions légales (nouvel onglet)</a></li>
+      <li><a class="bouton-texte" href="confidentialite.html" target="_blank" rel="noopener">Politique de confidentialité (nouvel onglet)</a></li>
+    </ul>
+  </footer>
+</body>
+</html>

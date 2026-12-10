@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "ihm",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [".claude/serveur-local.js"],
+      "port": 8080
+    }
+  ]
+}

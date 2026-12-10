@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Accueil – Outil du commercial</title>
+
+  <link rel="stylesheet" href="../css/reset.css">
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/composants.css">
+
+  <script src="../js/app.js" defer></script>
+  <script src="../js/vendor/cdn.min.js" defer></script>
+</head>
+<!-- M2 Accueil commun (= N2), téléphone. Fiche : .claude/skills/design-system/ecrans/M2-accueil.md ;
+     maquette : docs/05-design/M2-accueil.pdf. Gabarit : Téléphone · accueil.
+     Page statique : compteurs fictifs « [n] » ; autres états par l'adresse,
+     par exemple m2-accueil.html?etat=vide (voir js/app.js). -->
+<body class="gabarit-telephone" x-data="accueil">
+
+  <header class="bandeau entete-mobile">
+    <h1 class="entete-mobile-titre" tabindex="-1" x-ref="titre">Accueil</h1>
+    <button type="button" class="bouton-icone interrupteur-theme"
+            aria-label="Thème sombre : désactivé"
+            :aria-label="$store.theme.sombre ? 'Thème sombre : activé' : 'Thème sombre : désactivé'"
+            @click="$store.theme.basculer()">
+      <svg x-show="!$store.theme.sombre" class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      <svg x-show="$store.theme.sombre" x-cloak class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+    </button>
+  </header>
+
+  <main class="gabarit-contenu">
+    <!-- Encart « Hors connexion » : zone toujours présente, pour être annoncée quand le réseau tombe. -->
+    <div role="status">
+      <template x-if="horsConnexion">
+        <div class="message message-ecran"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M4.929 4.929 19.07 19.071"/></svg><p>Hors connexion : vos commandes et demandes sont enregistrées sur le téléphone.</p></div>
+      </template>
+    </div>
+
+    <!-- Bloc « Ce soir » : lecture seule, sans action (wireframe p. 6, annotation 4). -->
+    <section class="bloc-compteurs" aria-labelledby="m2-titre-soir">
+      <h2 class="titre-section" id="m2-titre-soir">Ce soir</h2>
+      <ul class="carte-liste" x-show="!rienASaisir">
+        <li class="ligne-compteur"><span>Fournisseur 1</span><span class="ligne-compteur-valeur">[n] lignes à saisir</span></li>
+        <li class="ligne-compteur"><span>Fournisseur 2</span><span class="ligne-compteur-valeur">[n] lignes à saisir</span></li>
+        <li class="ligne-compteur"><span>Fournisseur 3</span><span class="ligne-compteur-valeur">[n] lignes à saisir</span></li>
+      </ul>
+      <p class="carte-liste bloc-compteurs-vide" x-show="rienASaisir" x-cloak>Rien à saisir ce soir.</p>
+    </section>
+
+    <!-- Bloc « Demandes de prix » (annotation 5). « Voir les demandes » reste disponible même vide. -->
+    <section class="bloc-compteurs" aria-labelledby="m2-titre-demandes">
+      <h2 class="titre-section" id="m2-titre-demandes">Demandes de prix</h2>
+      <ul class="carte-liste" x-show="!aucuneDemande">
+        <li class="ligne-compteur"><span>À traiter</span><span class="ligne-compteur-valeur">[n]</span></li>
+        <li class="ligne-compteur"><span>dont urgentes</span><span class="ligne-compteur-valeur">[n]</span></li>
+        <li class="ligne-compteur"><span>dont à compléter</span><span class="ligne-compteur-valeur">[n]</span></li>
+      </ul>
+      <p class="carte-liste bloc-compteurs-vide" x-show="aucuneDemande" x-cloak>Aucune demande à traiter.</p>
+      <a class="bouton-secondaire" href="t1-liste-des-demandes.html">Voir les demandes</a>
+    </section>
+
+    <p class="etat-synchro">Dernière synchronisation : [date] [heure]</p>
+  </main>
+
+  <!-- Bloc d'accès rapide : « Nouvelle demande de prix » tout en bas, sous le pouce (décision du 07/12).
+       Toujours visible, même quand les compteurs défilent (fiche M2, choix du 09/12). -->
+  <nav class="gabarit-bas gabarit-bas-fixe" aria-label="Accès rapide">
+    <a class="bouton-principal" href="m3-choisir-le-garage.html"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>Nouvelle commande</a>
+    <a class="bouton-principal" href="n3-choisir-le-garage-demande.html"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>Nouvelle demande de prix</a>
+  </nav>
+
+  <!-- Pied de page : liens vers les deux pages légales, sur chaque page. -->
+  <footer class="pied-de-page">
+    <ul role="list">
+      <li><a class="bouton-texte" href="mentions-legales.html" target="_blank" rel="noopener">Mentions légales (nouvel onglet)</a></li>
+      <li><a class="bouton-texte" href="confidentialite.html" target="_blank" rel="noopener">Politique de confidentialité (nouvel onglet)</a></li>
+    </ul>
+  </footer>
+</body>
+</html>

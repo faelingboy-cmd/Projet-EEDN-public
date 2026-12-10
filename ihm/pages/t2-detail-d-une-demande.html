@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Détail d'une demande – Outil du commercial</title>
+
+  <link rel="stylesheet" href="../css/reset.css">
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/composants.css">
+
+  <script src="../js/app.js" defer></script>
+  <script src="../js/vendor/cdn.min.js" defer></script>
+</head>
+<!-- T2 Détail d'une demande de prix, téléphone. Gabarit : Téléphone · fiche.
+     Fiche : .claude/skills/projet-eedn-code/ecrans/T2-detail-d-une-demande.md ;
+     maquette : docs/05-design/T2-detail-d-une-demande.pdf.
+     Ouvrir depuis T1 pour choisir une demande ; ?etat=hors-connexion pour l'encart. -->
+<body class="gabarit-telephone gabarit-suivi-demandes detail-demande" x-data="detailDemande"
+      @offline.window="horsConnexion = true" @online.window="connexionRetablie()">
+  <header class="bandeau entete-mobile">
+    <a class="bouton-icone bouton-retour" href="t1-liste-des-demandes.html" aria-label="Retour"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg></a>
+    <h1 class="entete-mobile-titre" tabindex="-1" x-ref="titre" x-text="demande ? 'Demande · ' + demande.garage : 'Détail d’une demande'">Détail d'une demande</h1>
+    <button type="button" class="bouton-icone interrupteur-theme"
+            aria-label="Thème sombre : désactivé"
+            :aria-label="$store.theme.sombre ? 'Thème sombre : activé' : 'Thème sombre : désactivé'"
+            @click="$store.theme.basculer()">
+      <svg x-show="!$store.theme.sombre" class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      <svg x-show="$store.theme.sombre" x-cloak class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+    </button>
+  </header>
+
+  <main class="gabarit-contenu">
+    <div role="status">
+      <template x-if="horsConnexion">
+        <div class="message message-ecran"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M4.929 4.929 19.07 19.071"/></svg><p>Hors connexion : vos commandes et demandes sont enregistrées sur le téléphone.</p></div>
+      </template>
+    </div>
+    <div role="status">
+      <template x-if="message">
+        <div class="message message-ecran message-succes"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><p x-text="message"></p></div>
+      </template>
+    </div>
+
+    <template x-if="demande">
+      <div class="fiche-demande">
+        <div class="detail-demande-statut">
+          <p class="ligne-demande-date" x-text="'Demandée le ' + dateDemande + ' · statut « ' + demande.statut + ' »'"></p>
+          <div class="ligne-demande-entete" x-show="demande.urgente || !demande.reference">
+            <span class="etiquette etiquette-urgente" x-show="demande.urgente">URGENT</span>
+            <span class="etiquette etiquette-a-completer" x-show="!demande.reference">À COMPLÉTER</span>
+          </div>
+        </div>
+
+        <dl class="carte-liste">
+          <div class="paire"><dt>Garage</dt><dd x-text="demande.garage"></dd></div>
+          <div class="paire"><dt>Référence</dt><dd :class="demande.reference ? 'texte-reference' : 'ligne-demande-date'" x-text="demande.reference ? 'Réf. ' + demande.reference : 'Non renseignée'"></dd></div>
+          <div class="paire"><dt>Quantité</dt><dd class="texte-reference"><span :aria-hidden="demande.quantite ? null : 'true'" x-text="demande.quantite || '—'"></span><span class="texte-masque" x-show="!demande.quantite">Non précisée</span></dd></div>
+          <div class="paire"><dt>Note</dt><dd class="detail-demande-note" x-text="note"></dd></div>
+        </dl>
+
+        <template x-if="statutReponse === 'Répondue' || statutReponse === 'Non disponible'">
+          <section class="carte-liste detail-demande-reponse" aria-labelledby="reponse-donnee">
+            <h2 class="ligne-garage-nom" id="reponse-donnee">Réponse donnée</h2>
+            <p><span x-text="statutReponse === 'Répondue' ? 'Pièce disponible' : 'Pièce non disponible'"></span><template x-if="statutReponse === 'Répondue' && prixReponse !== null"><span> · <span class="texte-reference" x-text="prixReponse + ' €'"></span></span></template></p>
+            <p class="ligne-demande-date" x-text="'Répondue le ' + dateReponse"></p>
+          </section>
+        </template>
+
+        <div class="groupe-actions">
+          <template x-if="telephone">
+            <a class="bouton-secondaire bouton-contact" :href="telephone" aria-label="Appeler le garage (ouvre l'application Téléphone)"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.469.352a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.393 6.383"/></svg>Appeler le garage</a>
+          </template>
+          <template x-if="!telephone">
+            <button type="button" class="bouton-secondaire bouton-contact" disabled><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.469.352a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.393 6.383"/></svg>Appeler · numéro non renseigné</button>
+          </template>
+          <template x-if="email">
+            <a class="bouton-secondaire bouton-contact" :href="email" aria-label="Écrire un email (ouvre la messagerie)"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 7-8.991 5.727a1.94 1.94 0 0 1-2.018 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg>Écrire un email</a>
+          </template>
+          <template x-if="!email">
+            <button type="button" class="bouton-secondaire bouton-contact" disabled><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 7-8.991 5.727a1.94 1.94 0 0 1-2.018 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg>Écrire un email · email non renseigné</button>
+          </template>
+        </div>
+        <a class="bouton-texte detail-demande-ajout" x-show="peutAjouterCoordonnees && (!telephone || !email)" :href="lienCoordonnees">Ajouter les coordonnées du garage</a>
+      </div>
+    </template>
+  </main>
+
+  <div class="gabarit-bas" x-show="demande" x-cloak>
+    <a class="bouton-principal" x-show="demande?.statut === 'À traiter'" :href="lienReponse">Enregistrer la réponse</a>
+    <a class="bouton-secondaire" x-show="demande?.statut === 'À traiter'" :href="lienModification" x-ref="modifier">Compléter ou modifier</a>
+    <button class="bouton-secondaire" type="button" x-show="demande && demande.statut !== 'À traiter'" @click="remettreATraiter()">Remettre à traiter</button>
+  </div>
+  <!-- Pied de page : liens vers les deux pages légales, sur chaque page. -->
+  <footer class="pied-de-page">
+    <ul role="list">
+      <li><a class="bouton-texte" href="mentions-legales.html" target="_blank" rel="noopener">Mentions légales (nouvel onglet)</a></li>
+      <li><a class="bouton-texte" href="confidentialite.html" target="_blank" rel="noopener">Politique de confidentialité (nouvel onglet)</a></li>
+    </ul>
+  </footer>
+</body>
+</html>

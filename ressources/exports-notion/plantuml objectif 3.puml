@@ -1,0 +1,26 @@
+@startuml
+title Controle des commissions de Marc
+:Marc doit vérifier ses commissions;
+:Marc ouvre le rapport de commission;
+:Marc vérifie si l'outil à trouver des erreurs;
+if (erreurs) then (oui)
+    :l'application de prise de note affiche les erreurs;
+    :Marc ouvre les rapports de commission des fournisseurs;
+    :Marc ouvre son dossier de facturation;
+    :Marc vérifie les factures et les rapports de commission;
+    :Marc compare les rapports de commission avec les factures;
+  :Marc corrige les erreurs;
+    :Marc appelle les fournisseurs pour confirmer les corrections;
+    :Marc transmet le rapport de commission aux fournisseurs;
+    :Les fournisseurs valident le rapport de commission;
+    :Les fournisseurs renvoient le rapport de commission validé à Marc;
+else (non)
+  :Marc valide le rapport;
+  :l'application de prise de note enregistre la validation;
+  :Marc sauvegarde le rapport;
+    :l'application de prise de note enregistre les demandes;
+endif
+:Marc valide le rapport de commission;
+:Marc classe et sauvegarde le rapport de commission;
+end
+@enduml

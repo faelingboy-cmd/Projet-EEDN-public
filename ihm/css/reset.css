@@ -1,0 +1,80 @@
+/*
+  Remise à zéro des styles du navigateur.
+  Source : Andy Bell, « A (more) Modern CSS Reset », piccalil.li, 18 septembre 2023.
+  Licence Creative Commons Attribution. On n'y touche pas : nos règles vont dans base.css.
+*/
+
+/* Les tailles incluent la bordure et la marge intérieure */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Empêche le navigateur mobile de grossir le texte tout seul */
+html {
+  -moz-text-size-adjust: none;
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
+}
+
+/* Retire les marges par défaut : on les décide nous-mêmes */
+body, h1, h2, h3, h4, p,
+figure, blockquote, dl, dd {
+  margin-block-end: 0;
+}
+
+/* Listes sans puces quand on leur donne role="list" */
+ul[role='list'],
+ol[role='list'] {
+  list-style: none;
+}
+
+/* Valeurs de base du corps de page */
+body {
+  min-height: 100vh;
+  line-height: 1.5;
+}
+
+/* Interligne plus serré pour les titres et les éléments interactifs */
+h1, h2, h3, h4,
+button, input, label {
+  line-height: 1.1;
+}
+
+/* Titres équilibrés sur plusieurs lignes */
+h1, h2,
+h3, h4 {
+  text-wrap: balance;
+}
+
+/* Liens sans classe : style par défaut lisible */
+a:not([class]) {
+  text-decoration-skip-ink: auto;
+  color: currentColor;
+}
+
+/* Images qui ne débordent pas */
+img,
+picture {
+  max-width: 100%;
+  display: block;
+}
+
+/* Les champs et boutons reprennent la police de la page */
+input, button,
+textarea, select {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+/* Zones de texte assez hautes */
+textarea:not([rows]) {
+  min-height: 10em;
+}
+
+/* Marge quand on arrive sur une ancre */
+:target {
+  scroll-margin-block: 5ex;
+}
+On n'y touche plus jamais.

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Commande enregistrée – Outil du commercial</title>
+
+  <link rel="stylesheet" href="../css/reset.css">
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/composants.css">
+
+  <script src="../js/app.js" defer></script>
+  <script src="../js/vendor/cdn.min.js" defer></script>
+</head>
+<!-- M7 Confirmation d'enregistrement, téléphone.
+     Fiche : .claude/skills/design-system/ecrans/M7-confirmation-d-enregistrement.md ;
+     maquette : docs/05-design/M7-confirmation-d-enregistrement.pdf. Gabarit : Téléphone · fin.
+     Le nombre de lignes vient de M6 (mémoire de l'onglet) ; ouverte seule : « [n] ».
+     Autre état par l'adresse : ?etat=hors-connexion (voir js/app.js). -->
+<body class="gabarit-telephone gabarit-fin" x-data="confirmationCommande('m2-accueil.html')">
+
+  <!-- En-tête sans bouton retour : on ne revient pas au résumé d'une commande enregistrée (décision du 07/12). -->
+  <header class="bandeau entete-mobile">
+    <h1 class="entete-mobile-titre">Nouvelle commande</h1>
+    <button type="button" class="bouton-icone interrupteur-theme"
+            aria-label="Thème sombre : désactivé"
+            :aria-label="$store.theme.sombre ? 'Thème sombre : activé' : 'Thème sombre : désactivé'"
+            @click="$store.theme.basculer()">
+      <svg x-show="!$store.theme.sombre" class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      <svg x-show="$store.theme.sombre" x-cloak class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+    </button>
+  </header>
+
+  <main class="gabarit-contenu">
+    <!-- Encart « Hors connexion » : zone toujours présente, pour être annoncée quand le réseau tombe. -->
+    <div role="status">
+      <template x-if="horsConnexion">
+        <div class="message message-ecran"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M4.929 4.929 19.07 19.071"/></svg><p>Hors connexion : vos commandes et demandes sont enregistrées sur le téléphone.</p></div>
+      </template>
+    </div>
+
+    <div class="bloc-fin">
+      <!-- Icône décorative : le message dit tout. -->
+      <svg class="icone bloc-fin-icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+
+      <!-- Message et état d'enregistrement : zone de statut présente dès le départ, remplie juste après l'ouverture
+           pour être annoncée ; le passage à « Commande synchronisée » est annoncé aussi. -->
+      <div class="bloc-fin-annonce" role="status">
+        <template x-if="afficherMessage">
+          <p class="bloc-fin-message">Commande enregistrée</p>
+        </template>
+        <template x-if="afficherMessage && !horsConnexion">
+          <p class="message message-champ message-succes"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>Commande synchronisée</span></p>
+        </template>
+        <template x-if="afficherMessage && horsConnexion">
+          <p>Enregistrée sur le téléphone. Elle sera envoyée dès que la connexion revient.</p>
+        </template>
+      </div>
+
+      <p class="texte-secondaire"><span class="texte-reference" x-text="nombre">[n]</span> <span x-text="singulier ? 'ligne ajoutée « à saisir » ce soir' : 'lignes ajoutées « à saisir » ce soir'">lignes ajoutées « à saisir » ce soir</span></p>
+    </div>
+  </main>
+
+  <div class="gabarit-bas">
+    <a class="bouton-principal" href="m3-choisir-le-garage.html" x-ref="nouvelleCommande"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>Nouvelle commande</a>
+    <a class="bouton-texte" href="m2-accueil.html">Retour à l'accueil</a>
+  </div>
+
+  <!-- Pied de page : liens vers les deux pages légales, sur chaque page. -->
+  <footer class="pied-de-page">
+    <ul role="list">
+      <li><a class="bouton-texte" href="mentions-legales.html" target="_blank" rel="noopener">Mentions légales (nouvel onglet)</a></li>
+      <li><a class="bouton-texte" href="confidentialite.html" target="_blank" rel="noopener">Politique de confidentialité (nouvel onglet)</a></li>
+    </ul>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,46 @@
+@startuml ER objectif 1
+
+title Diagramme entité-relationnel pour l'objectif 1
+
+entity "garage" {
+    *id
+    --
+    nom
+    adresse
+    telephone
+    email
+}
+entity "order" {
+    *id
+    --
+    date
+    montant
+}
+entity "order_product" {
+    *id
+    --
+    quantité
+}
+entity "product" {
+    *id
+    --
+    nom
+    description
+    référence
+    prix
+}
+entity "supplier" {
+    *id
+    --
+    nom
+    adresse
+    téléphone
+    email
+}
+
+garage }o--|| order
+order }|--|| order_product
+product }o--|| order_product
+supplier }|--|| product
+
+@enduml

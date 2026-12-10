@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Déverrouiller – Outil du commercial</title>
+
+  <link rel="stylesheet" href="../css/reset.css">
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/composants.css">
+
+  <script src="../js/app.js" defer></script>
+  <script src="../js/vendor/cdn.min.js" defer></script>
+</head>
+<!-- M1 Déverrouiller (= N1), téléphone. Fiche : .claude/skills/design-system/ecrans/M1-deverrouiller.md ;
+     maquette : docs/05-design/M1-deverrouiller.pdf. Gabarit : Téléphone · déverrouillage.
+     Page statique (décision du 10/12) : tout code rempli ouvre l'outil ; autres états par l'adresse,
+     par exemple m1-deverrouiller.html?etat=trop-essais (voir js/app.js). -->
+<body class="gabarit-telephone gabarit-deverrouillage" x-data="deverrouillage('telephone', 'm2-accueil.html')">
+
+  <div class="gabarit-deverrouillage-haut">
+    <button type="button" class="bouton-icone interrupteur-theme interrupteur-theme-sur-fond"
+            aria-label="Thème sombre : désactivé"
+            :aria-label="$store.theme.sombre ? 'Thème sombre : activé' : 'Thème sombre : désactivé'"
+            @click="$store.theme.basculer()">
+      <svg x-show="!$store.theme.sombre" class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      <svg x-show="$store.theme.sombre" x-cloak class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+    </button>
+  </div>
+
+  <main class="gabarit-contenu">
+    <h1 class="panneau-deverrouillage-nom">[nom de l'outil]</h1>
+
+    <!-- Messages d'écran : zones toujours présentes, pour être annoncées. -->
+    <div role="alert">
+      <template x-if="messageEcran === 'trop-essais'">
+        <div class="message message-ecran message-alerte" id="m1-raison-inactif"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><p>Trop d'essais. Réessayez dans [durée].</p></div>
+      </template>
+      <template x-if="messageEcran === 'hors-connexion'">
+        <div class="message message-ecran message-alerte"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><p>Connexion nécessaire pour recevoir le lien. Réessayez quand le réseau revient.</p></div>
+      </template>
+    </div>
+    <div role="status">
+      <template x-if="messageEcran === 'lien-envoye'">
+        <div class="message message-ecran message-succes"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><p>Un lien pour choisir un nouveau code a été envoyé à m•••@[domaine].</p></div>
+      </template>
+    </div>
+
+    <!-- Saisie du code -->
+    <form class="panneau-deverrouillage" x-show="vue === 'code'" @submit.prevent="deverrouiller()">
+      <div class="champ-formulaire">
+        <label class="libelle" for="m1-code">Code d'accès</label>
+        <div class="champ-cadre">
+          <input class="champ champ-code" id="m1-code" type="password" inputmode="numeric" autocomplete="off"
+                 x-ref="code" x-model="code" :disabled="bloque"
+                 :aria-invalid="erreurCode ? 'true' : null" aria-describedby="m1-code-message">
+          <svg x-show="erreurCode" x-cloak class="icone champ-icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+        </div>
+        <div id="m1-code-message" role="alert">
+          <template x-if="erreurCode">
+            <p class="message message-champ message-alerte"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span>Code d'accès : code incorrect, réessayez.</span></p>
+          </template>
+        </div>
+      </div>
+
+      <div class="pave-numerique" role="group" aria-label="Pavé numérique">
+        <button class="bouton-secondaire" type="button" @click="taper('1')" :disabled="bloque">1</button>
+        <button class="bouton-secondaire" type="button" @click="taper('2')" :disabled="bloque">2</button>
+        <button class="bouton-secondaire" type="button" @click="taper('3')" :disabled="bloque">3</button>
+        <button class="bouton-secondaire" type="button" @click="taper('4')" :disabled="bloque">4</button>
+        <button class="bouton-secondaire" type="button" @click="taper('5')" :disabled="bloque">5</button>
+        <button class="bouton-secondaire" type="button" @click="taper('6')" :disabled="bloque">6</button>
+        <button class="bouton-secondaire" type="button" @click="taper('7')" :disabled="bloque">7</button>
+        <button class="bouton-secondaire" type="button" @click="taper('8')" :disabled="bloque">8</button>
+        <button class="bouton-secondaire" type="button" @click="taper('9')" :disabled="bloque">9</button>
+        <button class="bouton-secondaire pave-numerique-zero" type="button" @click="taper('0')" :disabled="bloque">0</button>
+        <button class="bouton-secondaire" type="button" @click="effacer()" :disabled="bloque">Effacer</button>
+      </div>
+
+      <div class="panneau-deverrouillage-liens">
+        <button class="bouton-texte" type="button" @click="codeOublie()">Code oublié ?</button>
+        <button class="bouton-texte" type="button" @click="utiliserEmpreinte()" :disabled="bloque">Utiliser l'empreinte</button>
+      </div>
+      <button class="bouton-principal" type="submit" :disabled="bloque" :aria-describedby="bloque ? 'm1-raison-inactif' : null">Déverrouiller</button>
+    </form>
+
+    <!-- Empreinte : invite simulée (la vraie vient du téléphone, avec l'outil technique) -->
+    <div class="invite-empreinte" x-show="vue === 'empreinte'" x-cloak>
+      <p>Posez votre doigt sur le lecteur</p>
+      <p class="invite-empreinte-detail">Invite du téléphone</p>
+      <button class="bouton-texte" type="button" x-ref="utiliserCode" @click="utiliserCode()">Utiliser le code</button>
+    </div>
+
+    <!-- Nouveau code (après le lien reçu par email) -->
+    <form class="panneau-deverrouillage" x-show="vue === 'nouveau-code'" x-cloak @submit.prevent="enregistrerCode()">
+      <h2 class="titre-section">Choisir un nouveau code</h2>
+      <div class="champ-formulaire">
+        <label class="libelle" for="m1-nouveau">Nouveau code d'accès</label>
+        <input class="champ champ-code" id="m1-nouveau" type="password" inputmode="numeric" autocomplete="off"
+               x-ref="nouveau" x-model="nouveau" @focus="cible = 'nouveau'">
+      </div>
+      <div class="champ-formulaire">
+        <label class="libelle" for="m1-confirmation">Confirmer le code</label>
+        <div class="champ-cadre">
+          <input class="champ champ-code" id="m1-confirmation" type="password" inputmode="numeric" autocomplete="off"
+                 x-ref="confirmation" x-model="confirmation" @focus="cible = 'confirmation'"
+                 :aria-invalid="erreurConfirmation ? 'true' : null" aria-describedby="m1-confirmation-message">
+          <svg x-show="erreurConfirmation" x-cloak class="icone champ-icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+        </div>
+        <div id="m1-confirmation-message" role="alert">
+          <template x-if="erreurConfirmation">
+            <p class="message message-champ message-alerte"><svg class="icone" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span>Confirmer le code : les deux codes sont différents, recommencez.</span></p>
+          </template>
+        </div>
+      </div>
+
+      <div class="pave-numerique" role="group" aria-label="Pavé numérique">
+        <button class="bouton-secondaire" type="button" @click="taper('1')" :disabled="bloque">1</button>
+        <button class="bouton-secondaire" type="button" @click="taper('2')" :disabled="bloque">2</button>
+        <button class="bouton-secondaire" type="button" @click="taper('3')" :disabled="bloque">3</button>
+        <button class="bouton-secondaire" type="button" @click="taper('4')" :disabled="bloque">4</button>
+        <button class="bouton-secondaire" type="button" @click="taper('5')" :disabled="bloque">5</button>
+        <button class="bouton-secondaire" type="button" @click="taper('6')" :disabled="bloque">6</button>
+        <button class="bouton-secondaire" type="button" @click="taper('7')" :disabled="bloque">7</button>
+        <button class="bouton-secondaire" type="button" @click="taper('8')" :disabled="bloque">8</button>
+        <button class="bouton-secondaire" type="button" @click="taper('9')" :disabled="bloque">9</button>
+        <button class="bouton-secondaire pave-numerique-zero" type="button" @click="taper('0')" :disabled="bloque">0</button>
+        <button class="bouton-secondaire" type="button" @click="effacer()" :disabled="bloque">Effacer</button>
+      </div>
+
+      <button class="bouton-principal" type="submit">Enregistrer le code</button>
+    </form>
+
+    <!-- Nombre de chiffres saisis, annoncé sans lire les chiffres (checklist M1, point 6) -->
+    <p class="texte-masque" aria-live="polite" x-text="annonce"></p>
+  </main>
+  <!-- Pied de page : liens vers les deux pages légales, sur chaque page. -->
+  <footer class="pied-de-page">
+    <ul role="list">
+      <li><a class="bouton-texte" href="mentions-legales.html" target="_blank" rel="noopener">Mentions légales (nouvel onglet)</a></li>
+      <li><a class="bouton-texte" href="confidentialite.html" target="_blank" rel="noopener">Politique de confidentialité (nouvel onglet)</a></li>
+    </ul>
+  </footer>
+</body>
+</html>
