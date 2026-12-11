@@ -61,7 +61,7 @@
         <h1 class="titre-ecran" tabindex="-1" x-ref="titre">Vérifier les lignes lues</h1>
         <p class="libelle" x-text="rappelReleve">Relevé · Fournisseur 3 · [mois]</p>
       </div>
-      <p class="libelle">[n] lignes lues</p>
+      <p class="libelle" x-text="nombreLignes">[n] lignes lues</p>
     </div>
 
     <div id="c3-alerte" role="alert">
@@ -92,11 +92,11 @@
           </tr>
         </thead>
         <tbody>
-          <template x-for="(numero, index) in lignesExemple" :key="index">
+          <template x-for="(ligne, index) in lignesExemple" :key="index">
             <tr>
-              <td>Commande <span class="texte-reference" x-text="numero"></span></td>
-              <td class="tableau-montant texte-reference">[montant] €</td>
-              <td class="tableau-montant texte-reference">[commission] €</td>
+              <td>Commande <span class="texte-reference" x-text="ligne.numero"></span></td>
+              <td class="tableau-montant texte-reference" x-text="ligne.montant"></td>
+              <td class="tableau-montant texte-reference" x-text="ligne.versee"></td>
             </tr>
           </template>
         </tbody>
@@ -104,8 +104,8 @@
           <tfoot>
             <tr>
               <th scope="row">Total du relevé</th>
-              <td class="tableau-montant texte-reference">[montant] €</td>
-              <td class="tableau-montant texte-reference">[commission] €</td>
+              <td class="tableau-montant texte-reference" x-text="totalMontant"></td>
+              <td class="tableau-montant texte-reference" x-text="totalVersee"></td>
             </tr>
           </tfoot>
         </template>

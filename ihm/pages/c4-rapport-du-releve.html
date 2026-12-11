@@ -80,7 +80,7 @@
     <div class="titre-page rapport-commandes">
       <ul class="rapport-compteurs">
         <template x-for="type in types" :key="type">
-          <li x-text="type + ' : ' + (sansEcarts ? '0' : '[n]')"></li>
+          <li x-text="type + ' : ' + compterType(type)"></li>
         </template>
       </ul>
       <div class="rapport-filtre" role="radiogroup" aria-labelledby="c4-filtre">
@@ -123,24 +123,24 @@
         <tbody>
           <template x-for="ligne in lignesAffichees" :key="ligne.id">
             <tr>
-              <td>Commande <span class="texte-reference" x-text="numeroCommande(ligne.id)"></span></td>
+              <td>Commande <span class="texte-reference" x-text="ligne.numero"></span></td>
               <td class="tableau-montant">
                 <template x-if="ligne.sansMontant">
                   <span><span aria-hidden="true">—</span><span class="texte-masque">non présent</span></span>
                 </template>
-                <span class="texte-reference" x-show="!ligne.sansMontant">[montant] €</span>
+                <span class="texte-reference" x-show="!ligne.sansMontant" x-text="ligne.montant"></span>
               </td>
               <td class="tableau-montant">
                 <template x-if="ligne.sansAttendue">
                   <span><span aria-hidden="true">—</span><span class="texte-masque">non présent</span></span>
                 </template>
-                <span class="texte-reference" x-show="!ligne.sansAttendue">[commission] €</span>
+                <span class="texte-reference" x-show="!ligne.sansAttendue" x-text="ligne.attendue"></span>
               </td>
               <td class="tableau-montant">
                 <template x-if="ligne.sansMontant">
                   <span><span aria-hidden="true">—</span><span class="texte-masque">non présent</span></span>
                 </template>
-                <span class="texte-reference" x-show="!ligne.sansMontant">[commission] €</span>
+                <span class="texte-reference" x-show="!ligne.sansMontant" x-text="ligne.versee"></span>
               </td>
               <td>
                 <template x-if="ligne.type">
@@ -156,7 +156,7 @@
               <td class="rapport-cellule-action" x-show="!sansEcarts">
                 <template x-if="ligne.type">
                   <a class="bouton-texte" href="c5-detail-d-un-ecart.html" :href="lienEcart(ligne.id)"
-                     :id="'c4-ecart-' + ligne.id" :aria-label="'Voir l’écart de la commande ' + numeroCommande(ligne.id)"
+                     :id="'c4-ecart-' + ligne.id" :aria-label="'Voir l’écart de la commande ' + ligne.numero"
                      @click="retenirRetour(ligne.id)">Voir</a>
                 </template>
               </td>

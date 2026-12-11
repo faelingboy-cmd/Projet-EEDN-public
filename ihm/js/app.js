@@ -566,9 +566,9 @@ document.addEventListener("alpine:init", () => {
 
 // ----- Ajouter les lignes : écran M4 (téléphone) -----
 // Page statique, sans base de données :
-// - petit catalogue fictif (décision du 09/12) : « Réf. 0001 » chez Fournisseur 1 seulement (fournisseur proposé) ;
-//   « Réf. 0002 » chez Fournisseur 1 et Fournisseur 2 (M5, cas A) ; toute autre référence est inconnue (M5, cas B).
-//   On peut taper « Réf. 0001 » ou « 0001 ».
+// - banque fictive de références (décision du 10/12) : a01 à a10 chez Fournisseur 1, b01 à b10 chez Fournisseur 2,
+//   c01 à c10 chez Fournisseur 3 (fournisseur proposé) ; ab01 chez Fournisseur 1 et Fournisseur 2 (M5, cas A) ;
+//   toute autre référence est inconnue (M5, cas B). On peut taper « a04 », « A04 » ou « Réf. a04 ».
 // - quantité de départ : 1, remise à 1 après chaque ligne (décision du 09/12, à valider avec Marc) ;
 // - lignes, garage et messages gardés dans la mémoire de l'onglet (décision du 09/12) : M5 et M6 les relisent ;
 // - « Ajouter la ligne » : référence vide ou quantité inférieure à 1 → erreur, focus sur le premier champ en erreur ;
@@ -592,14 +592,14 @@ function ajusterQuantite(texte, pas) {
   return Number.isSafeInteger(resultat) ? resultat : null;
 }
 
-const CATALOGUE_FICTIF = {
-  "0001": ["Fournisseur 1"],
-  "0002": ["Fournisseur 1", "Fournisseur 2"],
-  // Ajoutées le 09/12 pour les lignes fictives de la soirée (D1 à D4) :
-  "0003": ["Fournisseur 2"],
-  "0004": ["Fournisseur 3"],
-  "0005": ["Fournisseur 3"],
-};
+// Banque fictive de références : a = Fournisseur 1, b = Fournisseur 2, c = Fournisseur 3, puis le produit (01 à 10).
+// Exemple : a04 = produit 4 du Fournisseur 1. À remplacer par le vrai catalogue au branchement aux données.
+const CATALOGUE_FICTIF = { "ab01": ["Fournisseur 1", "Fournisseur 2"] };
+[["a", "Fournisseur 1"], ["b", "Fournisseur 2"], ["c", "Fournisseur 3"]].forEach(([lettre, fournisseur]) => {
+  for (let produit = 1; produit <= 10; produit += 1) {
+    CATALOGUE_FICTIF[lettre + String(produit).padStart(2, "0")] = [fournisseur];
+  }
+});
 
 const CLE_REFERENCES_APPRISES = "catalogue.appris";
 
@@ -931,6 +931,7 @@ document.addEventListener("alpine:init", () => {
       else historiqueGarages.push({ garage: this.garage, commandes: 1 });
       const commande = { garage: this.garage, date: this.date, lignes: this.lignes, historiqueGarages };
       if (!ecrireMemoireOnglet(CLE_COMMANDE_ENREGISTREE, JSON.stringify(commande))) return;
+      ajouterCommandeALaSoiree(commande);
       this.enregistrement = true;
       try {
         sessionStorage.removeItem(CLE_LIGNES);
@@ -1487,17 +1488,18 @@ document.addEventListener("alpine:init", () => {
 // ----- Soirée sur le PC : jeu de lignes fictives partagé par D1 à D4 (décision du 09/12) -----
 // Page statique : pas encore de base de données. Les lignes « à saisir » de la soirée sont gardées dans
 // la mémoire de l'onglet (clé « soiree.lignes ») ; au premier passage, elles partent du jeu ci-dessous.
+// Les commandes enregistrées en M6 s'y ajoutent (décision du 10/12), dans le même onglet seulement.
 // Champs : id, garage, reference, quantite, fournisseur, avant (true = ligne d'avant aujourd'hui),
-// statut (« a-saisir » ou « saisie »). Données fictives, à remplacer au branchement aux données.
+// statut (« a-saisir » ou « saisie »), deM6 (true = ligne d'une commande enregistrée en M6). Données fictives, à remplacer au branchement aux données.
 const CLE_LIGNES_SOIREE = "soiree.lignes";
 const LIGNES_FICTIVES_SOIREE = [
-  { id: 1, garage: "Garage A", reference: "Réf. 0001", quantite: 2, fournisseur: "Fournisseur 1", avant: true,  statut: "a-saisir" },
-  { id: 2, garage: "Garage A", reference: "Réf. 0002", quantite: 1, fournisseur: "Fournisseur 1", avant: false, statut: "a-saisir" },
-  { id: 3, garage: "Garage B", reference: "Réf. 0001", quantite: 4, fournisseur: "Fournisseur 1", avant: false, statut: "a-saisir" },
-  { id: 4, garage: "Garage C", reference: "Réf. 0002", quantite: 1, fournisseur: "Fournisseur 2", avant: false, statut: "a-saisir" },
-  { id: 5, garage: "Garage D", reference: "Réf. 0003", quantite: 3, fournisseur: "Fournisseur 2", avant: false, statut: "a-saisir" },
-  { id: 6, garage: "Garage B", reference: "Réf. 0004", quantite: 1, fournisseur: "Fournisseur 3", avant: false, statut: "a-saisir" },
-  { id: 7, garage: "Garage C", reference: "Réf. 0005", quantite: 2, fournisseur: "Fournisseur 3", avant: false, statut: "saisie" },
+  { id: 1, garage: "Garage A", reference: "a01", quantite: 2, fournisseur: "Fournisseur 1", avant: true,  statut: "a-saisir" },
+  { id: 2, garage: "Garage A", reference: "ab01", quantite: 1, fournisseur: "Fournisseur 1", avant: false, statut: "a-saisir" },
+  { id: 3, garage: "Garage B", reference: "a01", quantite: 4, fournisseur: "Fournisseur 1", avant: false, statut: "a-saisir" },
+  { id: 4, garage: "Garage C", reference: "ab01", quantite: 1, fournisseur: "Fournisseur 2", avant: false, statut: "a-saisir" },
+  { id: 5, garage: "Garage D", reference: "b01", quantite: 3, fournisseur: "Fournisseur 2", avant: false, statut: "a-saisir" },
+  { id: 6, garage: "Garage B", reference: "c01", quantite: 1, fournisseur: "Fournisseur 3", avant: false, statut: "a-saisir" },
+  { id: 7, garage: "Garage C", reference: "c02", quantite: 2, fournisseur: "Fournisseur 3", avant: false, statut: "saisie" },
 ];
 
 function lireLignesSoiree() {
@@ -1510,6 +1512,23 @@ function lireLignesSoiree() {
 
 function ecrireLignesSoiree(lignes) {
   ecrireMemoireOnglet(CLE_LIGNES_SOIREE, JSON.stringify(lignes));
+}
+
+// Appelée par M6 : les lignes de la commande enregistrée sont à saisir le soir.
+function ajouterCommandeALaSoiree(commande) {
+  const soiree = lireLignesSoiree();
+  const dernierId = Math.max(0, ...soiree.map((l) => l.id));
+  const ajouts = commande.lignes.map((ligne, i) => ({
+    id: dernierId + 1 + i,
+    garage: commande.garage,
+    reference: ligne.reference,
+    quantite: ligne.quantite,
+    fournisseur: ligne.fournisseur,
+    avant: false,
+    statut: "a-saisir",
+    deM6: true,
+  }));
+  ecrireLignesSoiree([...soiree, ...ajouts]);
 }
 
 // ----- Garages : répertoire G1, modification et effacement sur PC -----
@@ -1531,8 +1550,9 @@ function lireGaragesPC() {
     const nbDemandes = demandes.filter((demande) => noms.includes(demande?.garage)).length;
     const nbCommandes = commandes.filter((commande) => noms.includes(commande.garage))
       .reduce((total, commande) => total + commande.commandes, 0);
-    const lignesDuSoir = lignesSoiree.some((ligne) => noms.includes(ligne.garage));
-    // Le récapitulatif du soir connaît les lignes, sans identifiant de commande.
+    // Lignes d'exemple du soir : sans identifiant de commande, leur nombre reste « [n] ».
+    // Les lignes venues de M6 sont déjà comptées dans les commandes enregistrées.
+    const lignesDuSoir = lignesSoiree.some((ligne) => !ligne.deM6 && noms.includes(ligne.garage));
     const historique = [
       lignesDuSoir ? "[n] commandes" : nbCommandes && accorder(nbCommandes, "commande", "commandes"),
       nbDemandes && (demandesEnregistrees ? accorder(nbDemandes, "demande", "demandes") : "[n] demandes"),
@@ -1711,7 +1731,7 @@ document.addEventListener("alpine:init", () => {
 
 
 // ----- Détail d'un fournisseur : écran D2 (PC) -----
-// Fournisseur choisi par l'adresse : ?fournisseur=1, 2 ou 3 (1 par défaut). Lignes : jeu fictif de la soirée.
+// Fournisseur choisi par l'adresse : ?fournisseur=1, 2 ou 3 (1 par défaut). Lignes : jeu fictif de la soirée et commandes de M6.
 // - Ordre : « À saisir » d'abord, par garage puis par date (les plus anciennes d'abord) ; « Saisie » ensuite, même ordre.
 // - Date : date du jour pour les lignes du jour ; « [date] (avant aujourd'hui) » pour les autres (décision du 09/12).
 // - Réf. fournisseur : la référence fictive de la ligne, en attendant le vrai catalogue (décision du 09/12).
@@ -2300,7 +2320,8 @@ document.addEventListener("alpine:init", () => {
       get premierMois() { return this.indexMois === 0; },
       get dernierMois() { return this.indexMois === mois.length - 1; },
       get synthese() {
-        const nombre = this.cartes.some(({ aVerifier }) => aVerifier) ? "[n]" : "0";
+        const total = this.cartes.reduce((somme, { aVerifier }) => somme + aVerifier, 0);
+        const nombre = nombreDuReleve(total, this.mois[this.indexMois].id === MOIS_RELEVES_PREPARES);
         return "Écarts à vérifier ce mois-ci : " + nombre;
       },
 
@@ -2311,11 +2332,16 @@ document.addEventListener("alpine:init", () => {
           const identifiant = FOURNISSEURS_RELEVES_FICTIFS[index];
           const fournisseur = nomFournisseurReleve(identifiant);
           const ecartsReleve = lireEcartsReleve(identifiant, exemple.id);
-          const aVerifier = statut === "a-controler" && ecartsReleve.includes("À vérifier");
+          const prepare = exemple.id === MOIS_RELEVES_PREPARES;
+          const compter = (cherche) => ecartsReleve.filter((statutEcart) => statutEcart === cherche).length;
+          const aVerifier = statut === "a-controler" ? compter("À vérifier") : 0;
+          const reclames = compter("Réclamé");
           let ecarts = releve.ecarts;
           if (statut === "a-controler" && !aVerifier) ecarts = "0 écart à vérifier";
+          else if (statut === "a-controler" && prepare) ecarts = accorder(aVerifier, "écart à vérifier", "écarts à vérifier");
           if (estReleveControle(statut)) {
-            ecarts = ecartsReleve.includes("Réclamé") ? controleAvecReclamation.ecarts : controle.ecarts;
+            ecarts = !reclames ? controle.ecarts : !prepare ? controleAvecReclamation.ecarts
+              : accorder(reclames, "écart réclamé", "écarts réclamés") + ", en attente de régularisation";
           }
           const action = releve.rapport ? "Ouvrir le rapport" : "+ Ajouter le relevé";
           const page = releve.rapport ? "c4-rapport-du-releve.html" : "c2-ajouter-un-releve.html";
@@ -2423,6 +2449,71 @@ const EXEMPLES_ECART_RELEVE = [
   { id: "D", cas: "A", type: TYPES_ECART_RELEVE[0], difference: "Versé en trop : [montant] €",
     explication: "La commission versée ne correspond pas à celle que donne votre règle." },
 ];
+
+// ----- Relevés préparés pour les essais (décision du 11/12) -----
+// Les trois PDF de ressources/releves-fictifs/, recopiés ici : l'outil ne lit pas les fichiers.
+// Seulement pour [mois D] ; les autres mois gardent les repères des maquettes (« [montant] € », « [n] »).
+// Montants et taux inventés pour les essais. Les commandes comparées sont fictives : 001 à 006 de chaque
+// fournisseur (la 006 manque dans le relevé, la 999 n'est pas une commande de Marc).
+const MOIS_RELEVES_PREPARES = "aucun-releve";
+const RELEVES_PREPARES = {
+  "1": { taux: 10, lignes: [["001", 100, 10], ["002", 200, 20], ["003", 150, 15], ["004", 300, 25], ["005", 80, 10], ["999", 120, 12]] },
+  "2": { taux: 8, lignes: [["001", 100, 8], ["002", 250, 20], ["003", 300, 24], ["004", 150, 10], ["005", 200, 18], ["999", 50, 4]] },
+  "3": { taux: 5, lignes: [["001", 200, 10], ["002", 100, 5], ["003", 400, 20], ["004", 300, 12], ["005", 160, 10], ["999", 60, 3]] },
+};
+const COMMANDES_PREPAREES = ["001", "002", "003", "004", "005", "006"];
+
+function enEuros(valeur) {
+  return valeur.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "\u00a0€";
+}
+
+// Compare le relevé préparé aux commandes fictives ; null pour les autres mois.
+function lireRelevePrepare(fournisseur, mois) {
+  const source = mois === MOIS_RELEVES_PREPARES && RELEVES_PREPARES[fournisseur];
+  if (!source) return null;
+  const nommer = (numero) => "F" + fournisseur + "-" + numero;
+  const lignes = source.lignes.map(([numero, montant, versee]) => {
+    const attendue = montant * source.taux / 100;
+    return {
+      numero: nommer(numero), connue: COMMANDES_PREPAREES.includes(numero), ecart: versee - attendue,
+      montant: enEuros(montant), attendue: enEuros(attendue), versee: enEuros(versee),
+    };
+  });
+  const absente = COMMANDES_PREPAREES.find((numero) => !source.lignes.some(([lue]) => lue === numero));
+  const manque = lignes.find(({ connue, ecart }) => connue && ecart < 0);
+  const trop = lignes.find(({ connue, ecart }) => connue && ecart > 0);
+  const somme = (colonne) => enEuros(source.lignes.reduce((total, ligne) => total + ligne[colonne], 0));
+  return {
+    lignes,
+    taux: source.taux + " %",
+    totalMontant: somme(1),
+    totalVersee: somme(2),
+    conformes: lignes.filter(({ connue, ecart }) => connue && ecart === 0),
+    // Même ordre que EXEMPLES_ECART_RELEVE : manque, absente, inconnue, trop versé.
+    ecarts: [
+      { ...manque, difference: "Il manque " + enEuros(-manque.ecart) },
+      { numero: nommer(absente) },
+      lignes.find(({ connue }) => !connue),
+      { ...trop, difference: "Versé en trop : " + enEuros(trop.ecart) },
+    ],
+  };
+}
+
+// Les quatre écarts d'un relevé, complétés des montants quand le relevé est préparé.
+function exemplesEcartReleve(fournisseur, mois) {
+  const prepare = lireRelevePrepare(fournisseur, mois);
+  return EXEMPLES_ECART_RELEVE.map((exemple, index) => ({
+    ...exemple,
+    numero: "[n° " + exemple.id + "]", montant: "[montant] €", attendue: "[commission] €", versee: "[commission] €",
+    ...prepare?.ecarts[index],
+  }));
+}
+
+// « [n] » pour les repères des maquettes, le vrai nombre pour un relevé préparé.
+function nombreDuReleve(nombre, prepare) {
+  return prepare || nombre === 0 ? String(nombre) : "[n]";
+}
+
 const ECARTS_TRAITES = ["Réglé", "Réclamé", "Non fondé", "Réclamé"];
 const ETATS_RAPPORT_RELEVE = ["toutes-les-lignes", "en-cours", "traites", "aucun-ecart", "controle",
   "hors-connexion", "confirmation", "apres-confirmation", "dernier-releve"];
@@ -2623,7 +2714,7 @@ document.addEventListener("alpine:init", () => {
     });
   });
 
-  // C3 · Les lignes reprennent les exemples de la maquette, sans fichier ni calcul.
+  // C3 · Les lignes reprennent les exemples de la maquette ; [mois D] : relevé préparé. Aucun fichier n'est lu.
   Alpine.data("verifierLignesReleve", () => contexteReleve("3", "normal", {
     messageAlerte: "",
     messageComparaison: "",
@@ -2634,9 +2725,18 @@ document.addEventListener("alpine:init", () => {
     get comparaisonEnCours() { return this.etat === "comparaison-en-cours"; },
     get releveLong() { return this.etat === "releve-long"; },
     get avecTotal() { return this.etat !== "sans-total"; },
+    // Une planche demandée par l'adresse garde les repères de la maquette.
+    get prepare() {
+      const planche = ["totaux-differents", "sans-total", "releve-long", "sans-regle"].includes(this.etat);
+      return planche ? null : lireRelevePrepare(this.fournisseur, this.mois);
+    },
+    get nombreLignes() { return nombreDuReleve(this.lignesExemple.length, this.prepare) + " lignes lues"; },
+    get totalMontant() { return this.prepare?.totalMontant ?? "[montant] €"; },
+    get totalVersee() { return this.prepare?.totalVersee ?? "[commission] €"; },
     get lignesExemple() {
+      if (this.prepare) return this.prepare.lignes;
       // Planches C3 : six lignes dessinées, cinq sur les planches d'alerte.
-      const exemple = ["[n°]", "[n°]", "[n°]", "[n°]", "[n°]", "[n°]"];
+      const exemple = Array.from({ length: 6 }, () => ({ numero: "[n°]", montant: "[montant] €", versee: "[commission] €" }));
       if (this.releveLong) return exemple.concat(exemple);
       return this.sansRegle || this.etat === "totaux-differents" ? exemple.slice(0, -1) : exemple;
     },
@@ -2801,7 +2901,7 @@ document.addEventListener("alpine:init", () => {
     },
   }));
 
-  // C4 / C8 · Les exemples reprennent les planches. Aucun montant ni rapprochement n'est calculé.
+  // C4 / C8 · Les exemples reprennent les planches ; [mois D] : relevé préparé, comparé à des commandes fictives.
   Alpine.data("rapportReleve", () => {
     const parametres = new URLSearchParams(location.search);
     const etatDemande = parametres.get("etat");
@@ -2821,10 +2921,16 @@ document.addEventListener("alpine:init", () => {
       messageFin: "",
       erreurConfirmation: "",
       get sansEcarts() { return this.comptes.length === 0; },
+      get prepare() { return lireRelevePrepare(this.fournisseur, this.mois); },
+      compterType(type) {
+        return nombreDuReleve(this.lignes.filter((ligne) => ligne.type === type).length, this.prepare);
+      },
       get lignes() {
-        const conformes = ["E", "F", "G", "H", "I", "J", "K"].map((id) => ({ id }));
+        const conformes = ["E", "F", "G", "H", "I", "J", "K"].map((id) => ({
+          id, numero: "[n° " + id + "]", montant: "[montant] €", attendue: "[commission] €", versee: "[commission] €" }));
+        if (this.prepare) conformes.splice(0, conformes.length, ...this.prepare.conformes.map((ligne) => ({ ...ligne, id: ligne.numero })));
         if (this.sansEcarts) return conformes;
-        const ecarts = EXEMPLES_ECART_RELEVE.map((ligne, index) => ({ ...ligne, statut: this.comptes[index] }));
+        const ecarts = exemplesEcartReleve(this.fournisseur, this.mois).map((ligne, index) => ({ ...ligne, statut: this.comptes[index] }));
         return ecarts.concat(conformes.slice(0, 4));
       },
       get lignesAffichees() {
@@ -2836,16 +2942,22 @@ document.addEventListener("alpine:init", () => {
       get compteurAVerifier() {
         if (this.ecartsAVerifier === 0) return "0 écart à vérifier";
         if (this.ecartsAVerifier === 1) return "1 écart à vérifier";
-        return "[n] écarts à vérifier";
+        return nombreDuReleve(this.ecartsAVerifier, this.prepare) + " écarts à vérifier";
       },
       get raisonControle() {
         if (this.ecartsAVerifier === 1) return "Traitez l'écart à vérifier pour terminer.";
-        return "Traitez les [n] écarts à vérifier pour terminer.";
+        return "Traitez les " + nombreDuReleve(this.ecartsAVerifier, this.prepare) + " écarts à vérifier pour terminer.";
       },
       get controlePossible() {
         return !this.horsConnexion && !this.controle && this.ecartsAVerifier === 0;
       },
       get rappelConfirmation() {
+        if (this.prepare) {
+          const compter = (cherche) => this.comptes.filter((statut) => statut === cherche).length;
+          return [this.nomFournisseur, this.libelleMois, accorder(this.prepare.lignes.length, "ligne", "lignes"),
+            accorder(compter("Réclamé"), "écart réclamé", "écarts réclamés"),
+            accorder(compter("Non fondé"), "non fondé", "non fondés")].join(" · ");
+        }
         const reclames = this.comptes.includes("Réclamé") ? "[n] écarts réclamés" : "0 écart réclamé";
         const nonFondes = this.comptes.includes("Non fondé") ? "[n] non fondés" : "0 non fondé";
         return this.nomFournisseur + " · " + this.libelleMois + " · [n] lignes · " + reclames + " · " + nonFondes;
@@ -2878,13 +2990,13 @@ document.addEventListener("alpine:init", () => {
       annoncerFiltre() {
         this.annonceFiltre = "";
         this.$nextTick(() => {
-          if (this.filtre === "toutes") this.annonceFiltre = "[n] lignes affichées";
+          if (this.prepare) {
+            const nombre = this.lignesAffichees.length;
+            this.annonceFiltre = this.filtre === "toutes" ? accorder(nombre, "ligne affichée", "lignes affichées")
+              : accorder(nombre, "écart affiché", "écarts affichés");
+          } else if (this.filtre === "toutes") this.annonceFiltre = "[n] lignes affichées";
           else this.annonceFiltre = this.sansEcarts ? "0 écart affiché" : "[n] écarts affichés";
         });
-      },
-
-      numeroCommande(id) {
-        return "[n° " + id + "]";
       },
 
       lienEcart(id) {
@@ -3013,12 +3125,12 @@ document.addEventListener("alpine:init", () => {
           const statut = statutReleve(fournisseur, mois.id);
           if (statut === "manquant" || statut === "hors-outil") return [];
           return lireEcartsReleve(fournisseur, mois.id).map((statut, index) => {
-            const exemple = EXEMPLES_ECART_RELEVE[index];
+            const exemple = exemplesEcartReleve(fournisseur, mois.id)[index];
             return {
               ...exemple, statut, index, fournisseur, mois,
               cle: [mois.id, fournisseur, exemple.id].join("-"),
               nom: nomFournisseurReleve(fournisseur),
-              commande: "[n° " + exemple.id + "]",
+              commande: exemple.numero,
             };
           });
         }));
@@ -3030,7 +3142,11 @@ document.addEventListener("alpine:init", () => {
           && (!this.filtreMois || mois.id === this.filtreMois));
       },
       lignes(onglet) { return this.ecartsFiltres.filter(({ statut }) => statut === onglet.statut); },
-      texteOnglet(onglet) { return onglet.titre + " (" + (this.lignes(onglet).length ? "[n]" : "0") + ")"; },
+      texteOnglet(onglet) {
+        const lignes = this.lignes(onglet);
+        const prepares = lignes.every(({ mois }) => mois.id === MOIS_RELEVES_PREPARES);
+        return onglet.titre + " (" + nombreDuReleve(lignes.length, prepares) + ")";
+      },
       texteStatut(statut) { return statut === "À vérifier" ? statut : statut + " le [date]"; },
 
       annoncerResultatVide() {
@@ -3174,7 +3290,7 @@ document.addEventListener("alpine:init", () => {
               fournisseur, mois, rapport, cle: mois.id + "-" + fournisseur,
               nom: nomFournisseurReleve(fournisseur), texteStatut: statuts[statut], controle: estReleveControle(statut),
               ajout: rapport ? "[date]" : "—",
-              ecarts: rapport ? (lireEcartsReleve(fournisseur, mois.id).length ? "[n]" : "0") : "—",
+              ecarts: rapport ? nombreDuReleve(lireEcartsReleve(fournisseur, mois.id).length, mois.id === MOIS_RELEVES_PREPARES) : "—",
               manquant: statut === "manquant",
             };
           });
@@ -3247,7 +3363,13 @@ document.addEventListener("alpine:init", () => {
       messageAction: "",
       annonceStatut: "",
       erreurMemoire: "",
-      get numeroCommande() { return "[n° " + this.id + "]"; },
+      numero: "", montant: "", attendue: "", versee: "",
+      get numeroCommande() { return this.numero; },
+      get prepare() { return lireRelevePrepare(this.fournisseur, this.mois); },
+      get regleAppliquee() { return "[description] · " + (this.prepare?.taux ?? "[taux]"); },
+      get nombreAVerifier() {
+        return nombreDuReleve(this.comptes.filter((statut) => statut === "À vérifier").length, this.prepare);
+      },
       get rappelEcart() {
         return this.nomFournisseur + " · Commande " + this.numeroCommande + " · " + this.libelleMois;
       },
@@ -3312,6 +3434,7 @@ document.addEventListener("alpine:init", () => {
         this.email = lireMemoireOnglet(this.cleCoordonnee("email")) ?? (this.fournisseur === "3" ? "" : "[email]");
       },
       init() {
+        Object.assign(this, exemplesEcartReleve(this.fournisseur, this.mois)[index]);
         this.mettreAJourDetail();
         this.connexionChangee();
         this.$nextTick(() => this.$refs.titre.focus());

@@ -122,8 +122,8 @@
             <template x-if="cas !== 'B'">
               <div class="paire"><dt>Commande</dt><dd class="texte-reference" x-text="numeroCommande"></dd></div>
             </template>
-            <div class="paire" x-show="cas !== 'B'"><dt>Montant</dt><dd class="texte-reference">[montant] €</dd></div>
-            <div class="paire" x-show="cas !== 'B'"><dt>Commission versée</dt><dd class="texte-reference">[commission] €</dd></div>
+            <div class="paire" x-show="cas !== 'B'"><dt>Montant</dt><dd class="texte-reference" x-text="montant"></dd></div>
+            <div class="paire" x-show="cas !== 'B'"><dt>Commission versée</dt><dd class="texte-reference" x-text="versee"></dd></div>
           </dl>
         </section>
       </div>
@@ -131,18 +131,18 @@
       <section class="carte-liste detail-ecart-bloc">
         <h3>Calcul</h3>
         <dl>
-          <div class="paire" x-show="cas === 'A'"><dt>Règle appliquée</dt><dd>[description] · [taux]</dd></div>
+          <div class="paire" x-show="cas === 'A'"><dt>Règle appliquée</dt><dd x-text="regleAppliquee"></dd></div>
           <div class="paire">
             <dt>Commission attendue</dt>
             <dd>
-              <span class="texte-reference" x-show="cas === 'A'">[commission] €</span>
+              <span class="texte-reference" x-show="cas === 'A'" x-text="attendue"></span>
               <span x-show="cas === 'B'">inconnue (la commande n'a pas de montant dans l'outil)</span>
               <span x-show="cas === 'C'">sans objet (aucune commande de votre part)</span>
             </dd>
           </div>
           <div class="paire">
             <dt>Commission versée</dt>
-            <dd :class="cas === 'B' ? '' : 'texte-reference'" x-text="cas === 'B' ? 'aucune' : '[commission] €'"></dd>
+            <dd :class="cas === 'B' ? '' : 'texte-reference'" x-text="cas === 'B' ? 'aucune' : versee"></dd>
           </div>
           <div class="paire" x-show="cas === 'A'"><dt>Différence</dt><dd class="libelle" x-text="difference"></dd></div>
         </dl>
@@ -178,7 +178,7 @@
         <p x-text="rappelEcart"></p>
         <p class="texte-secondaire" x-text="rappelDifference"></p>
       </div>
-      <p id="c5b-consequence">Le statut passera de « À vérifier » à « Non fondé ». L'écart ne sera plus compté dans les [n] écarts à vérifier.</p>
+      <p id="c5b-consequence">Le statut passera de « À vérifier » à « Non fondé ». L'écart ne sera plus compté dans les <span x-text="nombreAVerifier">[n]</span> écarts à vérifier.</p>
       <p id="c5b-annulation" class="texte-secondaire">Vous pourrez annuler « Non fondé » depuis le détail de l'écart.</p>
       <div role="alert">
         <template x-if="erreurMemoire && dialogueActif === 'nonFonde'">
