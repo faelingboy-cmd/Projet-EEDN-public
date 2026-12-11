@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Démonstration : mobile et PC côte à côte – Outil du commercial</title>
+
+  <link rel="stylesheet" href="css/reset.css">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/composants.css">
+  <!-- Mise en page propre à cette page de démonstration. Valeurs tirées de tokens.css. -->
+  <style>
+    .demo { display: flex; flex-wrap: wrap; gap: calc(var(--espacement-base) * 4); padding: calc(var(--espacement-base) * 4); min-height: 100vh; }
+    .demo > section { display: flex; flex-direction: column; gap: calc(var(--espacement-base) * 2); min-height: 100vh; }
+    .demo > .demo-mobile { flex: 0 1 calc(var(--espacement-base) * 98); }
+    .demo > .demo-pc { flex: 1 1 calc(var(--espacement-base) * 150); min-width: 0; }
+    .demo h2 { margin: 0; }
+    .demo iframe { flex: 1; width: 100%; border: var(--bordure-forte) solid var(--couleur-bordure); }
+    @media (min-width: 64rem) { .demo { flex-wrap: nowrap; height: 100vh; min-height: 0; } .demo > section { min-height: 0; } }
+  </style>
+</head>
+<!-- Page de démonstration, pas un écran du MVP : les deux applis dans une seule fenêtre, donc les mêmes données. -->
+<body>
+  <h1 class="texte-masque">Démonstration : l'appli mobile et l'appli PC</h1>
+  <main class="demo">
+    <section class="demo-mobile" aria-labelledby="demo-mobile">
+      <h2 class="titre-section" id="demo-mobile">[Appli Mobile]</h2>
+      <iframe src="pages/m1-deverrouiller.html?v=3" title="Appli mobile"></iframe>
+    </section>
+    <section class="demo-pc" aria-labelledby="demo-pc">
+      <h2 class="titre-section" id="demo-pc">Appli PC</h2>
+      <iframe src="pages/p1-deverrouiller.html?v=3" title="Appli PC"></iframe>
+    </section>
+  </main>
+</body>
+</html>
