@@ -171,7 +171,7 @@ document.addEventListener("alpine:init", () => {
 
 
 // ----- Accueil : écran M2 (téléphone) -----
-// Page statique, sans base de données : les compteurs portent sur cet onglet (0 au départ, décision du 11/12).
+// Page statique, sans base de données : les compteurs portent sur ce navigateur (0 au départ, décision du 11/12).
 // - L'encart « Hors connexion » suit le réseau du téléphone (il apparaît et disparaît tout seul).
 // - Les autres états s'ouvrent par l'adresse de la page :
 //   ?etat=hors-connexion, rien-a-saisir, aucune-demande, vide (les deux blocs vides).
@@ -199,7 +199,7 @@ document.addEventListener("alpine:init", () => {
       this.$nextTick(() => this.$refs.titre.focus());
     },
 
-    // Commandes et demandes enregistrées dans cet onglet (décision du 11/12).
+    // Commandes et demandes enregistrées dans ce navigateur (décision du 11/12).
     compter() {
       const lignes = lireLignesSoiree().filter(({ statut }) => statut === "a-saisir");
       this.lignesASaisir = FOURNISSEURS_DE_MARC.map((nom) => ({
@@ -279,12 +279,73 @@ function trouverFicheGarage(nom, repertoire = lireRepertoireGarages()) {
 }
 
 function nettoyerAnciennesCoordonnees(garage) {
-  for (const nom of nomsGarage(garage)) sessionStorage.removeItem(cleCoordonneesGarage(nom));
+  for (const nom of nomsGarage(garage)) localStorage.removeItem(PREFIXE_MEMOIRE + cleCoordonneesGarage(nom));
 }
+
+// ----- Mémoire partagée entre les fenêtres du même navigateur (décision du 11/12) -----
+// - Les données enregistrées (commandes, demandes, garages, relevés, écarts, règles) sont communes
+//   aux fenêtres mobile et PC, et restent après fermeture (localStorage) : données fictives seulement.
+// - Les saisies en cours et les exemples des maquettes restent propres à chaque onglet (sessionStorage).
+// - Remise à zéro : bouton du sommaire (index.html).
+const PREFIXE_MEMOIRE = "outil-marc.";
+const CLE_REMISE_A_ZERO = PREFIXE_MEMOIRE + "remise-a-zero";
+const CLES_PROPRES_A_L_ONGLET = ["garage.nomPropose", "commande.garage", "commande.lignes", "commande.ligneEnAttente", "commande.message", "demandes.maquette"];
+const PREFIXES_PROPRES_A_L_ONGLET = ["demande.", "c4-apercu-ecarts:"];
+
+function estPropreALOnglet(cle) {
+  return CLES_PROPRES_A_L_ONGLET.includes(cle) || PREFIXES_PROPRES_A_L_ONGLET.some((prefixe) => cle.startsWith(prefixe));
+}
+
+// Les écrans qui affichent les données s'actualisent quand l'autre fenêtre enregistre.
+// Les formulaires ne s'actualisent pas : la saisie en cours n'est jamais perdue.
+const PAGES_ACTUALISEES = /\/(m2|d1|d2|d4|t1|t2|g1|c1|c4|c5|c7|c9)-[^/]*$/;
+
+function actualiserDesQuePossible() {
+  const occupe = document.querySelector("dialog[open], main input[type='checkbox']:checked")
+    || document.activeElement?.matches("input:not([type='checkbox']), textarea, select");
+  if (occupe) {
+    setTimeout(actualiserDesQuePossible, 500);
+    return;
+  }
+  location.reload();
+}
+
+let actualisationPrevue = false;
+window.addEventListener("storage", (evenement) => {
+  if (evenement.storageArea !== localStorage || (evenement.key !== null && !evenement.key.startsWith(PREFIXE_MEMOIRE))) return;
+  if (evenement.key === CLE_REMISE_A_ZERO) sessionStorage.clear();
+  if (actualisationPrevue || !PAGES_ACTUALISEES.test(location.pathname)) return;
+  actualisationPrevue = true;
+  // Court délai : un enregistrement écrit parfois plusieurs données à la suite.
+  setTimeout(actualiserDesQuePossible, 200);
+});
+
+// Retour par le bouton « précédent » : la page gardée par le navigateur peut être dépassée.
+window.addEventListener("pageshow", (evenement) => {
+  if (evenement.persisted && PAGES_ACTUALISEES.test(location.pathname)) location.reload();
+});
+
+document.addEventListener("alpine:init", () => {
+  // Sommaire (index.html) : efface les données d'essai de ce navigateur ; le choix du thème reste.
+  Alpine.data("remiseAZero", () => ({
+    message: "",
+
+    effacer() {
+      try {
+        Object.keys(localStorage).filter((cle) => cle.startsWith(PREFIXE_MEMOIRE)).forEach((cle) => localStorage.removeItem(cle));
+        localStorage.setItem(CLE_REMISE_A_ZERO, String(Date.now())); // prévient les autres fenêtres
+        sessionStorage.clear();
+      } catch (e) { /* rien à effacer */ }
+      this.$refs.dialogue.close();
+      this.message = "";
+      this.$nextTick(() => { this.message = "Les données d'essai sont effacées."; });
+    },
+  }));
+});
 
 function lireMemoireOnglet(cle) {
   try {
-    return sessionStorage.getItem(cle);
+    return estPropreALOnglet(cle) ? sessionStorage.getItem(cle) : localStorage.getItem(PREFIXE_MEMOIRE + cle);
   } catch (e) {
     return null;
   }
@@ -292,7 +353,8 @@ function lireMemoireOnglet(cle) {
 
 function ecrireMemoireOnglet(cle, valeur) {
   try {
-    sessionStorage.setItem(cle, valeur);
+    if (estPropreALOnglet(cle)) sessionStorage.setItem(cle, valeur);
+    else localStorage.setItem(PREFIXE_MEMOIRE + cle, valeur);
     return true;
   } catch (e) {
     // mémoire indisponible : la page suivante ne connaîtra pas le choix
@@ -1510,9 +1572,9 @@ document.addEventListener("alpine:init", () => {
 
 // ----- Soirée sur le PC : jeu de lignes fictives partagé par D1 à D4 (décision du 09/12) -----
 // Page statique : pas encore de base de données. Les lignes « à saisir » de la soirée sont gardées dans
-// la mémoire de l'onglet (clé « soiree.lignes ») ; au premier passage, il n'y en a aucune (décision du 11/12).
+// la mémoire partagée entre les fenêtres (clé « soiree.lignes ») ; au premier passage, il n'y en a aucune (décision du 11/12).
 // Le jeu ci-dessous ne sert qu'aux pages ouvertes avec un état (?etat=…), pour voir les maquettes.
-// Les commandes enregistrées en M6 s'y ajoutent (décision du 10/12), dans le même onglet seulement.
+// Les commandes enregistrées en M6 s'y ajoutent (décision du 10/12), même depuis une autre fenêtre du navigateur (décision du 11/12).
 // Champs : id, garage, reference, quantite, fournisseur, avant (true = ligne d'avant aujourd'hui),
 // statut (« a-saisir » ou « saisie »), deM6 (true = ligne d'une commande enregistrée en M6). Données fictives, à remplacer au branchement aux données.
 const CLE_LIGNES_SOIREE = "soiree.lignes";
@@ -1533,7 +1595,7 @@ function etatDemande() {
 
 function lireLignesSoiree() {
   try {
-    const texte = sessionStorage.getItem(CLE_LIGNES_SOIREE);
+    const texte = lireMemoireOnglet(CLE_LIGNES_SOIREE);
     if (texte) return JSON.parse(texte);
   } catch (e) { /* mémoire indisponible : on repart de zéro */ }
   return etatDemande() ? LIGNES_FICTIVES_SOIREE.map((l) => ({ ...l })) : [];
@@ -1779,6 +1841,7 @@ document.addEventListener("alpine:init", () => {
       numero,
       fournisseur: FOURNISSEURS_DE_MARC[numero - 1],
       toutes: lireLignesSoiree(),
+      dernierIdLu: Math.max(0, ...lireLignesSoiree().map(({ id }) => id)),
       coches: [],
       message: "",
       termine: false,
@@ -1842,6 +1905,12 @@ document.addEventListener("alpine:init", () => {
       },
 
       enregistrer() {
+        // Une commande a pu arriver de la fenêtre mobile depuis l'ouverture : ses lignes sont gardées.
+        const arrivees = (lireMemoireDemande(CLE_LIGNES_SOIREE) ?? []).filter(({ id }) => id > this.dernierIdLu);
+        if (arrivees.length) {
+          this.toutes = this.toutes.concat(arrivees);
+          this.dernierIdLu = Math.max(...arrivees.map(({ id }) => id));
+        }
         ecrireLignesSoiree(this.toutes);
         majChrono(this.toutes);
       },
@@ -2036,7 +2105,7 @@ document.addEventListener("alpine:init", () => {
 // - Fin : plus aucune ligne « à saisir » (dernière ligne marquée, ou supprimée, en D2).
 // - Ligne remise à saisir après la fin : le temps reprend et s'ajoute à celui de la soirée.
 // - Pas de pause pour l'instant : le seuil d'inactivité est à définir avec Marc.
-// - Gardé dans la mémoire de l'onglet ; une vraie soirée (date du calendrier, minuit) : à définir.
+// - Gardé dans la mémoire partagée ; une vraie soirée (date du calendrier, minuit) : à définir.
 const CLE_CHRONO_SOIREE = "soiree.chrono";
 
 function lireChrono() {
@@ -3251,7 +3320,7 @@ document.addEventListener("alpine:init", () => {
         ecarts[index] = apres;
         this.erreurMemoire = "";
         if (!memoriserEcartsReleve(fournisseur, mois.id, statutReleve(fournisseur, mois.id), ecarts)) {
-          this.$nextTick(() => { this.erreurMemoire = "La modification n’a pas pu être enregistrée dans cet onglet."; });
+          this.$nextTick(() => { this.erreurMemoire = "La modification n’a pas pu être enregistrée dans ce navigateur."; });
           return false;
         }
         this.chargerEcarts();
@@ -3514,7 +3583,7 @@ document.addEventListener("alpine:init", () => {
       },
       signalerErreurMemoire() {
         this.erreurMemoire = "";
-        this.$nextTick(() => { this.erreurMemoire = "La modification n’a pas pu être enregistrée dans cet onglet."; });
+        this.$nextTick(() => { this.erreurMemoire = "La modification n’a pas pu être enregistrée dans ce navigateur."; });
       },
       changerStatut(statut, message = "") {
         const comptes = this.comptes.slice();
