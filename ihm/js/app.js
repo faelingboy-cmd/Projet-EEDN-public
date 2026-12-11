@@ -171,7 +171,7 @@ document.addEventListener("alpine:init", () => {
 
 
 // ----- Accueil : écran M2 (téléphone) -----
-// Page statique, sans base de données : les compteurs restent « [n] » (données fictives).
+// Page statique, sans base de données : les compteurs portent sur cet onglet (0 au départ, décision du 11/12).
 // - L'encart « Hors connexion » suit le réseau du téléphone (il apparaît et disparaît tout seul).
 // - Les autres états s'ouvrent par l'adresse de la page :
 //   ?etat=hors-connexion, rien-a-saisir, aucune-demande, vide (les deux blocs vides).
@@ -182,10 +182,13 @@ document.addEventListener("alpine:init", () => {
     horsConnexion: !navigator.onLine,
     rienASaisir: false,
     aucuneDemande: false,
+    lignesASaisir: [],
+    demandes: { aTraiter: 0, urgentes: 0, aCompleter: 0 },
 
     init() {
       const etat = new URLSearchParams(location.search).get("etat");
       const horsConnexionForce = etat === "hors-connexion";
+      this.compter();
       if (horsConnexionForce) this.horsConnexion = true;
       if (etat === "rien-a-saisir" || etat === "vide") this.rienASaisir = true;
       if (etat === "aucune-demande" || etat === "vide") this.aucuneDemande = true;
@@ -194,6 +197,23 @@ document.addEventListener("alpine:init", () => {
       window.addEventListener("online", () => { if (!horsConnexionForce) this.horsConnexion = false; });
 
       this.$nextTick(() => this.$refs.titre.focus());
+    },
+
+    // Commandes et demandes enregistrées dans cet onglet (décision du 11/12).
+    compter() {
+      const lignes = lireLignesSoiree().filter(({ statut }) => statut === "a-saisir");
+      this.lignesASaisir = FOURNISSEURS_DE_MARC.map((nom) => ({
+        nom, texte: accorder(lignes.filter(({ fournisseur }) => fournisseur === nom).length, "ligne à saisir", "lignes à saisir"),
+      }));
+      const maquette = etatDemande() ? lireDemandesMaquette() : lireMemoireDemande(CLE_DEMANDES_MAQUETTE) ?? [];
+      const demandes = lireDemandes(maquette).filter(({ statut }) => statut === "À traiter");
+      this.demandes = {
+        aTraiter: demandes.length,
+        urgentes: demandes.filter(({ urgente }) => urgente).length,
+        aCompleter: demandes.filter(({ reference }) => !reference).length,
+      };
+      this.rienASaisir = lignes.length === 0;
+      this.aucuneDemande = demandes.length === 0;
     },
   }));
 });
@@ -1101,7 +1121,8 @@ document.addEventListener("alpine:init", () => {
 
 
 // ----- Suivi des demandes de prix : liste T1 et son état vide T5 -----
-// Les lignes de la maquette servent d'exemples tant que l'onglet n'a aucune liste enregistrée.
+// La liste commence vide (décision du 11/12). Les lignes de la maquette ne servent qu'aux états (?etat=…)
+// et aux pages T2 à T4 ouvertes sans passer par la liste (sommaire).
 const DEMANDES_MAQUETTE = [
   { garage: "Garage B", reference: "0000", quantite: "[n]", urgente: true, statut: "À traiter", dateMaquette: "[date la plus ancienne]" },
   { garage: "Garage A", reference: "", quantite: "[n]", urgente: true, statut: "À traiter" },
@@ -1130,7 +1151,7 @@ document.addEventListener("alpine:init", () => {
   Alpine.data("listeDemandes", () => {
     const etat = new URLSearchParams(location.search).get("etat");
     const horsConnexionForce = etat === "hors-connexion";
-    const maquette = lireDemandesMaquette();
+    const maquette = etatDemande() ? lireDemandesMaquette() : lireMemoireDemande(CLE_DEMANDES_MAQUETTE) ?? [];
     const demandes = lireDemandes(maquette);
     const exemple = demandes === maquette;
     // Garder la position d'origine, avant les filtres et le tri de la liste.
@@ -1159,6 +1180,8 @@ document.addEventListener("alpine:init", () => {
 
     return {
       onglets,
+      // Sans aucune demande enregistrée, on ne dit pas qu'elles ont toutes reçu une réponse.
+      aucuneDemande: demandes.length === 0,
       actif: etat === "repondues-vides" ? 1 : 0,
       horsConnexion: horsConnexionForce || !navigator.onLine,
       annonce: "",
@@ -1187,7 +1210,7 @@ document.addEventListener("alpine:init", () => {
         const onglet = this.onglets[this.actif];
         let etatVide = "";
         if (!onglet.lignes.length) {
-          etatVide = this.actif === 0
+          etatVide = this.actif === 0 && !this.aucuneDemande
             ? onglet.vide + ". Toutes vos demandes ont reçu une réponse. Les demandes traitées restent dans « Répondues » et « Non disponibles »."
             : onglet.vide;
         }
@@ -1487,7 +1510,8 @@ document.addEventListener("alpine:init", () => {
 
 // ----- Soirée sur le PC : jeu de lignes fictives partagé par D1 à D4 (décision du 09/12) -----
 // Page statique : pas encore de base de données. Les lignes « à saisir » de la soirée sont gardées dans
-// la mémoire de l'onglet (clé « soiree.lignes ») ; au premier passage, elles partent du jeu ci-dessous.
+// la mémoire de l'onglet (clé « soiree.lignes ») ; au premier passage, il n'y en a aucune (décision du 11/12).
+// Le jeu ci-dessous ne sert qu'aux pages ouvertes avec un état (?etat=…), pour voir les maquettes.
 // Les commandes enregistrées en M6 s'y ajoutent (décision du 10/12), dans le même onglet seulement.
 // Champs : id, garage, reference, quantite, fournisseur, avant (true = ligne d'avant aujourd'hui),
 // statut (« a-saisir » ou « saisie »), deM6 (true = ligne d'une commande enregistrée en M6). Données fictives, à remplacer au branchement aux données.
@@ -1502,12 +1526,17 @@ const LIGNES_FICTIVES_SOIREE = [
   { id: 7, garage: "Garage C", reference: "c02", quantite: 2, fournisseur: "Fournisseur 3", avant: false, statut: "saisie" },
 ];
 
+// Vrai quand l'adresse demande un état (?etat=…) : seul cas où les exemples des maquettes s'affichent.
+function etatDemande() {
+  return new URLSearchParams(location.search).has("etat");
+}
+
 function lireLignesSoiree() {
   try {
     const texte = sessionStorage.getItem(CLE_LIGNES_SOIREE);
     if (texte) return JSON.parse(texte);
-  } catch (e) { /* mémoire indisponible : on repart du jeu fictif */ }
-  return LIGNES_FICTIVES_SOIREE.map((l) => ({ ...l }));
+  } catch (e) { /* mémoire indisponible : on repart de zéro */ }
+  return etatDemande() ? LIGNES_FICTIVES_SOIREE.map((l) => ({ ...l })) : [];
 }
 
 function ecrireLignesSoiree(lignes) {
@@ -1516,7 +1545,8 @@ function ecrireLignesSoiree(lignes) {
 
 // Appelée par M6 : les lignes de la commande enregistrée sont à saisir le soir.
 function ajouterCommandeALaSoiree(commande) {
-  const soiree = lireLignesSoiree();
+  // Sans les exemples, même si l'adresse demande un état.
+  const soiree = lireMemoireDemande(CLE_LIGNES_SOIREE) ?? [];
   const dernierId = Math.max(0, ...soiree.map((l) => l.id));
   const ajouts = commande.lignes.map((ligne, i) => ({
     id: dernierId + 1 + i,
@@ -1542,7 +1572,7 @@ const COORDONNEES_MAQUETTE_GARAGES = {
 
 function lireGaragesPC() {
   const demandesEnregistrees = lireDemandes(null);
-  const demandes = demandesEnregistrees ?? lireDemandesMaquette();
+  const demandes = demandesEnregistrees ?? lireMemoireDemande(CLE_DEMANDES_MAQUETTE) ?? [];
   const lignesSoiree = lireLignesSoiree();
   const commandes = historiqueCommandesEnregistrees(lireMemoireDemande(CLE_COMMANDE_ENREGISTREE));
   return lireRepertoireGarages().filter((garage) => !garage.retire).map((garage) => {
@@ -2385,12 +2415,14 @@ function lireReglesCommission() {
   }
 }
 
+// Aucun relevé au départ (décision du 11/12) : seul [mois D], sans relevé, est proposé.
+// Les [mois A] à [mois C] sont les exemples des maquettes, visibles avec un état (?etat=…).
 const MOIS_RELEVES_FICTIFS = [
   { id: "controle", libelle: "[mois A]", releves: ["controle", "reclame", "controle"] },
   { id: "normal", libelle: "[mois B]", releves: ["a-controler", "reclame", "manquant"] },
   { id: "hors-outil", libelle: "[mois C]", releves: ["a-controler", "reclame", "hors-outil"] },
   { id: "aucun-releve", libelle: "[mois D]", releves: ["manquant", "manquant", "manquant"] },
-];
+].filter(({ id }) => id === "aucun-releve" || etatDemande());
 const CAUSES_RELEVE_ILLISIBLE = new Map([
   ["illisible", "fichier illisible"],
   ["incomplet", "fichier incomplet"],
@@ -2557,7 +2589,8 @@ function contexteReleve(fournisseurParDefaut, moisParDefaut, page) {
   const parametres = new URLSearchParams(location.search);
   const identifiant = parametres.get("fournisseur");
   const moisConnu = (id) => MOIS_RELEVES_FICTIFS.some((mois) => mois.id === id);
-  const mois = moisConnu(parametres.get("mois")) ? parametres.get("mois") : moisParDefaut;
+  const defaut = !moisParDefaut || moisConnu(moisParDefaut) ? moisParDefaut : MOIS_RELEVES_PREPARES;
+  const mois = moisConnu(parametres.get("mois")) ? parametres.get("mois") : defaut;
   const contexte = {
     etat: parametres.get("etat"),
     fournisseur: FOURNISSEURS_RELEVES_FICTIFS.includes(identifiant) ? identifiant : fournisseurParDefaut,

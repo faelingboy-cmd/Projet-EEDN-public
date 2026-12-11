@@ -15,7 +15,7 @@
 </head>
 <!-- M2 Accueil commun (= N2), téléphone. Fiche : .claude/skills/design-system/ecrans/M2-accueil.md ;
      maquette : docs/05-design/M2-accueil.pdf. Gabarit : Téléphone · accueil.
-     Page statique : compteurs fictifs « [n] » ; autres états par l'adresse,
+     Page statique : compteurs de l'onglet, 0 au départ ; autres états par l'adresse,
      par exemple m2-accueil.html?etat=vide (voir js/app.js). -->
 <body class="gabarit-telephone" x-data="accueil">
 
@@ -42,9 +42,9 @@
     <section class="bloc-compteurs" aria-labelledby="m2-titre-soir">
       <h2 class="titre-section" id="m2-titre-soir">Ce soir</h2>
       <ul class="carte-liste" x-show="!rienASaisir">
-        <li class="ligne-compteur"><span>Fournisseur 1</span><span class="ligne-compteur-valeur">[n] lignes à saisir</span></li>
-        <li class="ligne-compteur"><span>Fournisseur 2</span><span class="ligne-compteur-valeur">[n] lignes à saisir</span></li>
-        <li class="ligne-compteur"><span>Fournisseur 3</span><span class="ligne-compteur-valeur">[n] lignes à saisir</span></li>
+        <template x-for="ligne in lignesASaisir" :key="ligne.nom">
+          <li class="ligne-compteur"><span x-text="ligne.nom"></span><span class="ligne-compteur-valeur" x-text="ligne.texte"></span></li>
+        </template>
       </ul>
       <p class="carte-liste bloc-compteurs-vide" x-show="rienASaisir" x-cloak>Rien à saisir ce soir.</p>
     </section>
@@ -53,9 +53,9 @@
     <section class="bloc-compteurs" aria-labelledby="m2-titre-demandes">
       <h2 class="titre-section" id="m2-titre-demandes">Demandes de prix</h2>
       <ul class="carte-liste" x-show="!aucuneDemande">
-        <li class="ligne-compteur"><span>À traiter</span><span class="ligne-compteur-valeur">[n]</span></li>
-        <li class="ligne-compteur"><span>dont urgentes</span><span class="ligne-compteur-valeur">[n]</span></li>
-        <li class="ligne-compteur"><span>dont à compléter</span><span class="ligne-compteur-valeur">[n]</span></li>
+        <li class="ligne-compteur"><span>À traiter</span><span class="ligne-compteur-valeur" x-text="demandes.aTraiter"></span></li>
+        <li class="ligne-compteur"><span>dont urgentes</span><span class="ligne-compteur-valeur" x-text="demandes.urgentes"></span></li>
+        <li class="ligne-compteur"><span>dont à compléter</span><span class="ligne-compteur-valeur" x-text="demandes.aCompleter"></span></li>
       </ul>
       <p class="carte-liste bloc-compteurs-vide" x-show="aucuneDemande" x-cloak>Aucune demande à traiter.</p>
       <a class="bouton-secondaire" href="t1-liste-des-demandes.html">Voir les demandes</a>
